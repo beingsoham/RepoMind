@@ -6,7 +6,11 @@ import { RepoProvider } from "./lib/repo";
 import { Home } from "./pages/Home";
 import { AllTools, CategoryPage, NotFound, SavedList, ToolPage } from "./pages/Pages";
 
-if (localStorage.getItem("repomind:theme") === "light") document.documentElement.classList.add("light");
+import { resolvedTheme } from "./lib/prefs";
+import { About, Contact, Privacy, Settings } from "./pages/Info";
+
+// Apply the saved theme before first paint ("system" follows the OS).
+document.documentElement.classList.add(resolvedTheme() === "light" ? "light" : "dark");
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -18,6 +22,10 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/tools/:toolId" element={<ToolPage />} />
           <Route path="/favorites" element={<SavedList kind="favorites" />} />
           <Route path="/recent" element={<SavedList kind="recent" />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/settings" element={<Settings />} />
           <Route path="/:categoryId" element={<CategoryPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

@@ -214,6 +214,10 @@ async function rememberRecent(input: string, name: string) {
   await fs.writeFile(RECENT_FILE, JSON.stringify(next, null, 2));
 }
 
+export async function clearRecent() {
+  await fs.rm(RECENT_FILE, { force: true });
+}
+
 export async function getRecent(): Promise<RecentItem[]> {
   try { return JSON.parse(await fs.readFile(RECENT_FILE, "utf8")); } catch { return []; }
 }

@@ -2,7 +2,7 @@ import express, { type Request, type Response, type NextFunction } from "express
 import path from "node:path";
 import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { getRepo, getRecent, openRepo, safePath, HttpError, MAX_TEXT_BYTES } from "./repo.ts";
+import { getRepo, getRecent, clearRecent, openRepo, safePath, HttpError, MAX_TEXT_BYTES, DATA_DIR } from "./repo.ts";
 import { languages } from "./tools/languages.ts";
 import { stack } from "./tools/stack.ts";
 import { envMap } from "./tools/env.ts";
@@ -45,6 +45,8 @@ const repoInfo = () => {
 app.get("/api/repo", wrap(async () => { try { return repoInfo(); } catch { return null; } }));
 app.post("/api/repo/open", wrap(async (req) => { await openRepo(String(req.body?.input ?? "")); return repoInfo(); }));
 app.get("/api/recent", wrap(async () => getRecent()));
+app.delete("/api/recent", wrap(async () => { await clearRecent(); return { ok: true }; }));
+app.get("/api/info", wrap(async () => ({ mode: "local", dataDir: DATA_DIR, version: "0.2.0" })));
 
 app.get("/api/files", wrap(async () => ({ files: getRepo().files })));
 app.get("/api/file", wrap(async (req) => {

@@ -5,19 +5,11 @@
 import LiquidGlass from "liquid-glass-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Sparkles } from "lucide-react";
-
-const KEY = "repomind:liquid-glass";
-const EVENT = "repomind:liquid-glass-change";
+import { PREF, usePref } from "../lib/prefs";
 
 function useLiquidGlass() {
-  const [on, setOn] = useState(() => localStorage.getItem(KEY) === "on");
-  useEffect(() => {
-    const sync = () => setOn(localStorage.getItem(KEY) === "on");
-    window.addEventListener(EVENT, sync);
-    return () => window.removeEventListener(EVENT, sync);
-  }, []);
-  const set = (v: boolean) => { localStorage.setItem(KEY, v ? "on" : "off"); window.dispatchEvent(new Event(EVENT)); };
-  return [on, set] as const;
+  const [value, setValue] = usePref(PREF.liquidGlass, "off");
+  return [value === "on", (v: boolean) => setValue(v ? "on" : "off")] as const;
 }
 
 export function LiquidGlassToggle() {

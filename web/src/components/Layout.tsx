@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router";
-import { ChevronDown, ChevronRight, Clock, FolderGit2, Home, LayoutGrid, PanelLeft, Search, Star } from "lucide-react";
+import { ChevronDown, ChevronRight, Clock, Coffee, FolderGit2, Home, LayoutGrid, PanelLeft, Search, Star } from "lucide-react";
+import { SITE } from "../site";
 import { categories, toolsIn, toolById } from "../tools/registry";
 import { useRepo } from "../lib/repo";
 import { CommandPalette } from "./CommandPalette";
@@ -94,8 +95,19 @@ function Sidebar({ onSearch, collapsed }: { onSearch: () => void; collapsed: boo
           })}
         </div>
       </nav>
-      <div className="border-t border-line px-4 py-3 text-xs text-faint">
-        100% local · no account · no cloud AI
+      <div className="space-y-2 border-t border-line px-4 py-3 text-xs">
+        {SITE.support && (
+          <a href={SITE.support} target="_blank" rel="noreferrer noopener" className="flex items-center justify-center gap-1.5 rounded-lg bg-c-amber px-3 py-2 font-semibold text-accent-ink">
+            <Coffee size={14} /> Support RepoMind
+          </a>
+        )}
+        <div className="flex flex-wrap gap-x-3 gap-y-1 text-dim">
+          <Link to="/about" className="hover:text-ink">About</Link>
+          <Link to="/contact" className="hover:text-ink">Contact</Link>
+          <Link to="/privacy" className="hover:text-ink">Privacy</Link>
+          <Link to="/settings" className="hover:text-ink">Settings</Link>
+        </div>
+        <div className="text-faint">100% local · no account · no cloud AI</div>
       </div>
     </aside>
   );

@@ -6,30 +6,40 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Moon, Sun } from "lucide-react";
+import { PREF, motionReduced, resolvedTheme, setPref } from "../lib/prefs";
 
 /** Set to false to remove the animation and keep a plain toggle. */
 const THEME_ANIMATION = true;
 
 const DURATION = 850;
 
-function applyTheme(light: boolean) {
+export function applyTheme(light: boolean) {
   const root = document.documentElement;
   root.classList.toggle("light", light);
   root.classList.toggle("dark", !light);
-  localStorage.setItem("repomind:theme", light ? "light" : "dark");
 }
 
 export function ThemeToggle() {
-  const [light, setLight] = useState(() => localStorage.getItem("repomind:theme") === "light");
+  const [light, setLight] = useState(() => resolvedTheme() === "light");
   const button = useRef<HTMLButtonElement>(null);
 
   useEffect(() => applyTheme(light), [light]);
+  // Follow changes made on the Settings page (or the OS, when the theme is "system").
+  useEffect(() => {
+    const sync = () => setLight(resolvedTheme() === "light");
+    const mq = window.matchMedia("(prefers-color-scheme: light)");
+    window.addEventListener("repomind:prefs", sync);
+    mq.addEventListener("change", sync);
+    return () => { window.removeEventListener("repomind:prefs", sync); mq.removeEventListener("change", sync); };
+  }, []);
 
   const toggle = () => {
     const next = !light;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const save = () => setPref(PREF.theme, next ? "light" : "dark");
+    const reduced = motionReduced();
     if (!THEME_ANIMATION || reduced || !document.startViewTransition) {
       setLight(next);
+      save();
       return;
     }
 
@@ -42,6 +52,7 @@ export function ThemeToggle() {
       flushSync(() => setLight(next));
       applyTheme(next);
     });
+    transition.finished.finally(save);
 
     transition.ready.then(() => {
       document.documentElement.animate(
