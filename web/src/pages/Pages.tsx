@@ -17,6 +17,7 @@ import { BlastRadius } from "../tools/BlastRadius";
 import { Hotspots } from "../tools/Hotspots";
 import { CoChange } from "../tools/CoChange";
 import { Ownership } from "../tools/Ownership";
+import { DeadCode } from "../tools/DeadCode";
 
 const IMPLEMENTATIONS: Record<string, ComponentType> = {
   overview: Overview,
@@ -29,6 +30,7 @@ const IMPLEMENTATIONS: Record<string, ComponentType> = {
   hotspots: Hotspots,
   "co-change": CoChange,
   ownership: Ownership,
+  "dead-code": DeadCode,
 };
 
 export function CategoryPage() {

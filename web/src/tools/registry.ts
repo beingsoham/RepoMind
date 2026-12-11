@@ -79,8 +79,8 @@ export const tools: Tool[] = [
     description: "Files that usually change together, from git history.", keywords: "coupling git history" },
   { id: "arch-diff", name: "Architecture Diff", category: "change", icon: GitCompareArrows, status: "soon",
     description: "New dependencies, routes and cycles between two commits.", keywords: "compare commits" },
-  { id: "dead-code", name: "Dead Code", category: "change", icon: Scissors, status: "soon",
-    description: "Unused files and exports.", keywords: "unused exports knip" },
+  { id: "dead-code", name: "Dead Code", category: "change", icon: Scissors, status: "ready",
+    description: "Unreachable files, exports nothing imports, and unused packages.", keywords: "unused exports knip" },
 
   // History
   { id: "ownership", name: "Ownership", category: "history", icon: Users, status: "ready",
