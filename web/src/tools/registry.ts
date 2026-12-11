@@ -1,0 +1,117 @@
+// Single source of truth for every tool and category.
+// The sidebar, home page, category pages, search palette and routes are all generated from this file.
+import {
+  Compass, FolderTree, Route, Database, Network, Boxes, Waypoints, Braces,
+  Stethoscope, KeyRound, Search, Radar, GitCompareArrows, Link2, Scissors,
+  Users, Flame, Sprout, FileWarning, ShieldAlert, Bug, Package, FileText, FileCode2, Plug,
+  type LucideIcon,
+} from "lucide-react";
+
+export type ToolStatus = "ready" | "soon";
+
+export interface Category {
+  id: string;
+  name: string;
+  title: string;
+  blurb: string;
+  color: string; // css color var
+  icon: LucideIcon;
+}
+
+export interface Tool {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  icon: LucideIcon;
+  status: ToolStatus;
+  featured?: boolean;
+  keywords?: string;
+}
+
+export const categories: Category[] = [
+  { id: "understand", name: "Understand", title: "Understand the repo", blurb: "Get the big picture: languages, stack, structure and a guided tour.", color: "var(--color-c-blue)", icon: Compass },
+  { id: "run", name: "Run & Setup", title: "Run & setup tools", blurb: "Get any repo running on your machine, step by step.", color: "var(--color-c-green)", icon: Stethoscope },
+  { id: "search", name: "Search", title: "Search tools", blurb: "Find code, symbols and routes instantly.", color: "var(--color-c-cyan)", icon: Search },
+  { id: "architecture", name: "Architecture", title: "Architecture tools", blurb: "See how the pieces connect: imports, layers, APIs and data.", color: "var(--color-c-violet)", icon: Network },
+  { id: "change", name: "Change Safely", title: "Change-safely tools", blurb: "Know what you'll break before you edit.", color: "var(--color-c-amber)", icon: Radar },
+  { id: "history", name: "History", title: "History & people", blurb: "Who knows this code, and where the action happens.", color: "var(--color-c-orange)", icon: Users },
+  { id: "contribute", name: "Contribute", title: "Contributor tools", blurb: "Find a good first change and keep docs honest.", color: "var(--color-c-lime)", icon: Sprout },
+  { id: "security", name: "Security", title: "Security tools", blurb: "Spot leaked secrets and known-vulnerable dependencies.", color: "var(--color-c-rose)", icon: ShieldAlert },
+  { id: "export", name: "Export", title: "Export tools", blurb: "Turn the analysis into docs, context packs, reports and an MCP server.", color: "var(--color-c-slate)", icon: Package },
+];
+
+export const tools: Tool[] = [
+  // Understand
+  { id: "overview", name: "Repo Overview", category: "understand", icon: Compass, status: "ready", featured: true,
+    description: "Languages, lines of code, tech stack and largest files, with evidence.", keywords: "stats stack languages summary" },
+  { id: "file-explorer", name: "File Explorer", category: "understand", icon: FolderTree, status: "ready", featured: true,
+    description: "Browse the tree and read any file with line numbers.", keywords: "tree browse files viewer" },
+  { id: "tour", name: "Codebase Tour", category: "understand", icon: Waypoints, status: "soon",
+    description: "Auto-generated reading order from entry point to data layer. Exports to CodeTour.", keywords: "onboarding reading order" },
+  { id: "data-model", name: "Data Model", category: "understand", icon: Database, status: "soon",
+    description: "ER diagram from Prisma, SQL, Mongoose and SQLAlchemy models.", keywords: "er diagram schema tables" },
+
+  // Run & Setup
+  { id: "setup-doctor", name: "Setup Doctor", category: "run", icon: Stethoscope, status: "ready", featured: true,
+    description: "Checks your machine and gives exact steps to run this repo.", keywords: "install run setup versions node python" },
+  { id: "env-map", name: "Env Var Map", category: "run", icon: KeyRound, status: "ready", featured: true,
+    description: "Every environment variable the code reads, where, and which are undocumented.", keywords: "dotenv environment config" },
+
+  // Search
+  { id: "code-search", name: "Code Search", category: "search", icon: Search, status: "ready", featured: true,
+    description: "Instant full-text and regex search, powered by ripgrep.", keywords: "grep find text regex" },
+  { id: "symbols", name: "Symbol Explorer", category: "search", icon: Braces, status: "soon",
+    description: "Every function, class and type, parsed with Tree-sitter.", keywords: "functions classes definitions" },
+
+  // Architecture
+  { id: "dependency-graph", name: "Dependency Graph", category: "architecture", icon: Network, status: "soon", featured: true,
+    description: "Interactive import graph with cycle detection.", keywords: "imports modules cycles" },
+  { id: "architecture-diagram", name: "Architecture Diagram", category: "architecture", icon: Boxes, status: "soon",
+    description: "Layered diagram from folders, imports and routes, exported as Mermaid.", keywords: "mermaid layers components" },
+  { id: "routes", name: "API Routes", category: "architecture", icon: Route, status: "soon",
+    description: "Every HTTP endpoint with method, path and handler.", keywords: "endpoints express fastapi rest" },
+
+  // Change safely
+  { id: "blast-radius", name: "Blast Radius", category: "change", icon: Radar, status: "soon", featured: true,
+    description: "What depends on this file, and which tests cover it.", keywords: "impact dependents" },
+  { id: "co-change", name: "Co-change Map", category: "change", icon: Link2, status: "soon",
+    description: "Files that usually change together, from git history.", keywords: "coupling git history" },
+  { id: "arch-diff", name: "Architecture Diff", category: "change", icon: GitCompareArrows, status: "soon",
+    description: "New dependencies, routes and cycles between two commits.", keywords: "compare commits" },
+  { id: "dead-code", name: "Dead Code", category: "change", icon: Scissors, status: "soon",
+    description: "Unused files and exports.", keywords: "unused exports knip" },
+
+  // History
+  { id: "ownership", name: "Ownership", category: "history", icon: Users, status: "soon",
+    description: "Who knows each area of the code, and bus-factor risks.", keywords: "blame authors" },
+  { id: "hotspots", name: "Hotspots", category: "history", icon: Flame, status: "soon",
+    description: "Most-changed files: where the important code lives.", keywords: "churn activity" },
+
+  // Contribute
+  { id: "first-files", name: "Good First Files", category: "contribute", icon: Sprout, status: "soon",
+    description: "Small, tested, stable files: a safe place to start.", keywords: "beginner newcomer" },
+  { id: "docs-drift", name: "Docs Drift Check", category: "contribute", icon: FileWarning, status: "soon",
+    description: "README mentions of scripts, routes and variables that no longer exist.", keywords: "stale readme" },
+
+  // Security
+  { id: "secrets", name: "Secrets Scan", category: "security", icon: ShieldAlert, status: "soon",
+    description: "Find committed API keys and tokens (values are masked).", keywords: "gitleaks leaks keys" },
+  { id: "vulns", name: "Vulnerable Dependencies", category: "security", icon: Bug, status: "soon",
+    description: "Known vulnerabilities from the OSV database.", keywords: "cve osv audit" },
+
+  // Export
+  { id: "context-pack", name: "Context Pack", category: "export", icon: Package, status: "soon", featured: true,
+    description: "One file with the repo's key facts and code, ready for any AI assistant.", keywords: "prompt llm repomix" },
+  { id: "docs-generator", name: "Docs Generator", category: "export", icon: FileText, status: "soon",
+    description: "README, ARCHITECTURE and SETUP Markdown from detected facts.", keywords: "markdown documentation" },
+  { id: "html-report", name: "HTML Report", category: "export", icon: FileCode2, status: "soon",
+    description: "The whole repo map as one shareable offline HTML file.", keywords: "share report" },
+  { id: "mcp-server", name: "MCP Server", category: "export", icon: Plug, status: "soon",
+    description: "Let any AI agent query this repo through RepoMind.", keywords: "model context protocol agent" },
+];
+
+export const toolById = (id: string) => tools.find((t) => t.id === id);
+export const categoryById = (id: string) => categories.find((c) => c.id === id);
+export const toolsIn = (categoryId: string) => tools.filter((t) => t.category === categoryId);
+export const readyCount = tools.filter((t) => t.status === "ready").length;

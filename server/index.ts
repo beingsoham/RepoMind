@@ -1,0 +1,76 @@
+import express, { type Request, type Response, type NextFunction } from "express";
+import path from "node:path";
+import fs from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { getRepo, getRecent, openRepo, safePath, HttpError, MAX_TEXT_BYTES } from "./repo.ts";
+import { languages } from "./tools/languages.ts";
+import { stack } from "./tools/stack.ts";
+import { envMap } from "./tools/env.ts";
+import { setupDoctor } from "./tools/setup.ts";
+import { search } from "./tools/search.ts";
+
+const PORT = Number(process.env.REPOMIND_PORT ?? 4317);
+const HOST = "127.0.0.1"; // local only: never listen on the network
+
+const app = express();
+app.use(express.json({ limit: "1mb" }));
+
+// Reject cross-site requests: only the RepoMind UI on this machine may call the API.
+app.use("/api", (req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+    return res.status(403).json({ error: "Cross-origin requests are not allowed." });
+  }
+  next();
+});
+
+const wrap = (fn: (req: Request) => Promise<unknown>) => (req: Request, res: Response, next: NextFunction) =>
+  fn(req).then((data) => res.json(data), next);
+
+const repoInfo = () => {
+  const r = getRepo();
+  return { name: r.name, root: r.root, isGit: r.isGit, fileCount: r.files.length, openedAt: r.openedAt, truncated: r.truncated };
+};
+
+app.get("/api/repo", wrap(async () => { try { return repoInfo(); } catch { return null; } }));
+app.post("/api/repo/open", wrap(async (req) => { await openRepo(String(req.body?.input ?? "")); return repoInfo(); }));
+app.get("/api/recent", wrap(async () => getRecent()));
+
+app.get("/api/files", wrap(async () => ({ files: getRepo().files })));
+app.get("/api/file", wrap(async (req) => {
+  const abs = await safePath(String(req.query.path ?? ""));
+  const stat = await fs.stat(abs);
+  if (stat.size > MAX_TEXT_BYTES) return { path: req.query.path, tooLarge: true, size: stat.size };
+  const buf = await fs.readFile(abs);
+  if (buf.subarray(0, 8000).includes(0)) return { path: req.query.path, binary: true, size: stat.size };
+  return { path: req.query.path, content: buf.toString("utf8"), size: stat.size };
+}));
+
+app.get("/api/tools/overview", wrap(async () => ({ repo: repoInfo(), ...(await languages()), ...(await stack()) })));
+app.get("/api/tools/stack", wrap(async () => stack()));
+app.get("/api/tools/env", wrap(async () => envMap()));
+app.get("/api/tools/setup", wrap(async () => setupDoctor()));
+app.get("/api/tools/search", wrap(async (req) =>
+  search(String(req.query.q ?? ""), { regex: req.query.regex === "1", caseSensitive: req.query.case === "1" })));
+
+app.use("/api", (_req, res) => res.status(404).json({ error: "Unknown API route." }));
+
+// In production, serve the built UI.
+if (process.env.NODE_ENV === "production") {
+  const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../dist");
+  app.use(express.static(dist));
+  app.get("/{*splat}", (_req, res) => res.sendFile(path.join(dist, "index.html")));
+}
+
+app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+  const status = err instanceof HttpError ? err.status : err?.code === "ENOENT" ? 404 : 500;
+  if (status === 500) console.error(err);
+  res.status(status).json({ error: err?.message ?? "Unexpected error" });
+});
+
+app.listen(PORT, HOST, async () => {
+  console.log(`RepoMind API on http://${HOST}:${PORT}`);
+  // Reopen the last local repo so a restart doesn't lose your place. Git URLs are skipped (no network on startup).
+  const last = (await getRecent())[0];
+  if (last && !/^(https?:\/\/|git@)/.test(last.input)) await openRepo(last.input).catch(() => {});
+});
