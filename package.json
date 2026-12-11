@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "security": "bash scripts/security.sh",
     "test": "node --import tsx --test test/*.test.ts",
-    "mcp": "node bin/repomind-mcp.mjs"
+    "mcp": "node bin/repomind-mcp.mjs",
+    "start:hosted": "REPOMIND_MODE=hosted NODE_ENV=production tsx server/index.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

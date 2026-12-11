@@ -9,8 +9,9 @@ import { categories, categoryById, readyCount, tools, toolsIn, toolById } from "
 import { useRepo } from "../lib/repo";
 
 export function Home() {
-  const { favorites, recentTools } = useRepo();
-  const quick = tools.filter((t) => t.status === "ready");
+  const { favorites, recentTools, mode } = useRepo();
+  const hosted = mode === "hosted";
+  const quick = tools.filter((t) => t.status === "ready" && t.featured);
 
   return (
     <Layout crumbs="Dashboard">
@@ -19,7 +20,7 @@ export function Home() {
         <div className="grid items-center gap-8 xl:grid-cols-[1.1fr_1fr]">
           <div>
             <div className="flex flex-wrap items-center gap-2 text-xs text-dim">
-              <span className="flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1"><span className="h-1.5 w-1.5 rounded-full bg-accent" /> Runs on your machine</span>
+              <span className="flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1"><span className="h-1.5 w-1.5 rounded-full bg-accent" /> {mode === "hosted" ? "No sign-up · public repos" : "Runs on your machine"}</span>
               <span className="rounded-full border border-line px-2.5 py-1">Free & open source</span>
             </div>
             <h1 className="mt-5 text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl">
@@ -27,7 +28,7 @@ export function Home() {
             </h1>
             <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-dim">
               Understand, run, search and document <b className="text-ink">any codebase</b>, without jumping between ten different sites.
-              {" "}{tools.length} tools, all running locally. No sign-up, no cloud, no AI guessing: every answer points to a real file and line.
+              {" "}{tools.length} tools, {hosted ? "free for any public repository" : "all running locally"}. No sign-up and no AI guessing: every answer points to a real file and line.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               <Link to="/tools" className="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-sm font-semibold text-bg">
@@ -45,7 +46,7 @@ export function Home() {
 
         {/* Quick actions */}
         <section className="mt-12">
-          <h2 className="mb-3 text-sm font-semibold text-dim">Quick actions <span className="font-normal text-faint">· {readyCount} ready now</span></h2>
+          <h2 className="mb-3 text-sm font-semibold text-dim">Popular tools <span className="font-normal text-faint">· {readyCount} in total</span></h2>
           <div className="flex flex-wrap gap-2">
             {quick.map((t) => (
               <Link key={t.id} to={`/tools/${t.id}`} className="flex items-center gap-2 rounded-lg border border-line bg-panel px-3 py-2 text-sm font-medium hover:bg-raised">
@@ -100,13 +101,20 @@ export function Home() {
 
         {/* Privacy */}
         <section className="mt-16 rounded-2xl border border-line bg-panel p-6">
-          <h2 className="text-xl font-bold tracking-tight">Your code stays on your machine.</h2>
+          <h2 className="text-xl font-bold tracking-tight">{mode === "hosted" ? "Read-only, temporary, no account." : "Your code stays on your machine."}</h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              [ShieldCheck, "No uploads", "Files are read from disk by a server bound to 127.0.0.1."],
-              [EyeOff, "Never runs code", "Only reads files. Install scripts and builds are never executed."],
-              [Cpu, "No cloud AI", "Deterministic parsing. Every fact links to a file and line."],
-              [WifiOff, "Works offline", "Only cloning a git URL needs the network."],
+              ...(hosted ? [
+                [ShieldCheck, "Public repos only", "Paste a link; RepoMind clones it into a temporary folder that's deleted automatically."],
+                [EyeOff, "Never runs code", "Only reads files. Install scripts and builds are never executed."],
+                [Cpu, "No cloud AI", "Deterministic parsing. Every fact links to a file and line."],
+                [WifiOff, "Private code?", "Run RepoMind on your own computer: it works offline and nothing is uploaded."],
+              ] : [
+                [ShieldCheck, "No uploads", "Files are read from disk by a server bound to 127.0.0.1."],
+                [EyeOff, "Never runs code", "Only reads files. Install scripts and builds are never executed."],
+                [Cpu, "No cloud AI", "Deterministic parsing. Every fact links to a file and line."],
+                [WifiOff, "Works offline", "Only cloning a git URL needs the network."],
+              ]),
             ].map(([Icon, title, text]: any) => (
               <div key={title}>
                 <Icon size={18} className="text-accent" />

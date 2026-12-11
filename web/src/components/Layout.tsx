@@ -26,6 +26,7 @@ function Logo() {
 
 function Sidebar({ onSearch, collapsed }: { onSearch: () => void; collapsed: boolean }) {
   const { pathname } = useLocation();
+  const { mode } = useRepo();
   const activeTool = pathname.startsWith("/tools/") ? toolById(pathname.split("/")[2]) : undefined;
   const activeCat = activeTool?.category ?? categories.find((c) => pathname === `/${c.id}`)?.id;
   const [open, setOpen] = useState<string | null>(activeCat ?? null);
@@ -107,14 +108,14 @@ function Sidebar({ onSearch, collapsed }: { onSearch: () => void; collapsed: boo
           <Link to="/privacy" className="hover:text-ink">Privacy</Link>
           <Link to="/settings" className="hover:text-ink">Settings</Link>
         </div>
-        <div className="text-faint">100% local · no account · no cloud AI</div>
+        <div className="text-faint">{mode === "hosted" ? "Public repos · no account · no cloud AI" : "100% local · no account · no cloud AI"}</div>
       </div>
     </aside>
   );
 }
 
 function Topbar({ crumbs, onToggleSidebar }: { crumbs: ReactNode; onToggleSidebar: () => void }) {
-  const { repo } = useRepo();
+  const { repo, mode } = useRepo();
   return (
     <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-4">
       <button onClick={onToggleSidebar} className="rounded-md p-1.5 text-dim hover:bg-raised hover:text-ink" aria-label="Toggle sidebar">
@@ -131,7 +132,7 @@ function Topbar({ crumbs, onToggleSidebar }: { crumbs: ReactNode; onToggleSideba
         <Link to="/" className="rounded-lg border border-dashed border-line px-2.5 py-1.5 text-sm text-dim hover:text-ink">No repo open</Link>
       )}
       <span className="flex items-center gap-1.5 rounded-lg bg-accent px-2.5 py-1.5 text-xs font-semibold text-accent-ink">
-        <span className="h-1.5 w-1.5 rounded-full bg-accent-ink" /> Local
+        <span className="h-1.5 w-1.5 rounded-full bg-accent-ink" /> {mode === "hosted" ? "Web" : "Local"}
       </span>
       <LiquidGlassToggle />
       <ThemeToggle />

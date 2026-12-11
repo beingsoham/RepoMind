@@ -39,7 +39,7 @@ export function Overview() {
           <h1 className="text-3xl font-extrabold tracking-tight">{repo.name}</h1>
           <p className="mt-1 font-mono text-xs text-faint">{repo.root}</p>
         </div>
-        <button onClick={() => open(repo.root)} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm text-dim hover:text-ink">
+        <button onClick={() => open(repo.source ?? repo.root)} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm text-dim hover:text-ink">
           <RefreshCw size={14} /> Rescan
         </button>
       </div>

@@ -2,9 +2,13 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { api, useLocalList } from "./api";
 
-export interface RepoInfo { name: string; root: string; isGit: boolean; fileCount: number; openedAt: string; truncated: boolean }
+export interface RepoInfo { name: string; root: string; source?: string; isGit: boolean; fileCount: number; openedAt: string; truncated: boolean }
+
+export type Mode = "local" | "hosted";
 
 interface Ctx {
+  mode: Mode;
+  gitHosts: string[];
   repo: RepoInfo | null;
   ready: boolean;
   open: (input: string) => Promise<RepoInfo>;
@@ -19,14 +23,21 @@ const RepoContext = createContext<Ctx | null>(null);
 export function RepoProvider({ children }: { children: ReactNode }) {
   const [repo, setRepo] = useState<RepoInfo | null>(null);
   const [ready, setReady] = useState(false);
+  const [mode, setMode] = useState<Mode>("local");
+  const [gitHosts, setGitHosts] = useState<string[]>([]);
   const [favorites, setFavorites] = useLocalList("repomind:favorites");
   const [recentTools, setRecentTools] = useLocalList("repomind:recent-tools");
 
   useEffect(() => {
-    api<RepoInfo | null>("/repo").then(setRepo).catch(() => {}).finally(() => setReady(true));
+    Promise.all([
+      api<RepoInfo | null>("/repo").then(setRepo).catch(() => {}),
+      api<{ mode: Mode; gitHosts?: string[] }>("/info").then((i) => { setMode(i.mode); setGitHosts(i.gitHosts ?? []); }).catch(() => {}),
+    ]).finally(() => setReady(true));
   }, []);
 
   const value: Ctx = {
+    mode,
+    gitHosts,
     repo,
     ready,
     open: async (input) => {

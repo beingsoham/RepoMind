@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Bug, CloudDownload, ExternalLink, Globe, ShieldCheck, WifiOff } from "lucide-react";
 import { api, useApi } from "../lib/api";
 import { Badge, CopyButton, ErrorBox, Loading, Panel, Stat } from "../components/ui";
+import { useRepo } from "../lib/repo";
 
 type Mode = "offline" | "download" | "online";
 type Severity = "critical" | "high" | "medium" | "low" | "unknown";
@@ -23,6 +24,7 @@ function SevBadge({ s }: { s: Severity }) {
 }
 
 export function VulnDeps() {
+  const hosted = useRepo().mode === "hosted";
   const status = useApi<Status>("/tools/vulns/status");
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState<Mode | null>(null);
@@ -73,7 +75,13 @@ export function VulnDeps() {
       {busy && <Loading label={busy === "download" ? "Downloading the vulnerability database and scanning… (first time can take a minute)" : busy === "online" ? "Asking osv.dev…" : "Scanning lockfiles offline…"} />}
       {error && <ErrorBox message={error} />}
 
-      {!busy && result?.needsDownload && (
+      {!busy && result?.needsDownload && hosted && (
+        <Panel title={<span className="flex items-center gap-1.5"><WifiOff size={14} /> Not available right now</span>}>
+          <p className="p-4 text-sm text-dim">This server's vulnerability database isn't set up yet. Run RepoMind on your own computer to check dependencies (it also works on private code).</p>
+        </Panel>
+      )}
+
+      {!busy && result?.needsDownload && !hosted && (
         <Panel title={<span className="flex items-center gap-1.5"><WifiOff size={14} /> No offline database yet</span>}>
           <div className="space-y-4 p-4 text-sm">
             <p className="text-dim">RepoMind checks for vulnerabilities offline, so nothing about your project leaves this computer. That needs a one-time download of the public OSV database for your package ecosystems.</p>
@@ -137,9 +145,9 @@ export function VulnDeps() {
           )}
           <div className="flex flex-wrap items-center gap-3 text-xs text-faint">
             <span>Powered by osv-scanner (call analysis off, so no build scripts run).</span>
-            {result.mode === "offline"
+            {!hosted && (result.mode === "offline"
               ? <button onClick={() => scan("download")} className="text-accent hover:underline">Refresh database</button>
-              : <button onClick={() => scan("offline")} className="text-accent hover:underline">Re-scan offline</button>}
+              : <button onClick={() => scan("offline")} className="text-accent hover:underline">Re-scan offline</button>)}
           </div>
         </>
       )}

@@ -148,7 +148,7 @@ export function SavedList({ kind }: { kind: "favorites" | "recent" }) {
 export function ToolPage() {
   const { toolId = "" } = useParams();
   const tool = toolById(toolId);
-  const { repo, ready, favorites, toggleFavorite, touchTool } = useRepo();
+  const { repo, ready, favorites, toggleFavorite, touchTool, mode } = useRepo();
   useEffect(() => { if (tool) touchTool(tool.id); }, [tool?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const related = useMemo(() => (tool ? toolsIn(tool.category).filter((t) => t.id !== tool.id) : []), [tool]);
   if (!tool) return <NotFound />;
@@ -176,18 +176,18 @@ export function ToolPage() {
         <div className="min-h-0 flex-1 overflow-y-auto">
           {!ready ? <Loading label="Connecting…" /> : tool.status === "soon" || !Impl ? (
             <ComingSoon tool={tool} related={related} />
-          ) : !repo ? (
+          ) : !repo && !(mode === "hosted" && tool.id === "mcp-server") ? (
             <div className="mx-auto max-w-xl px-6 py-16">
               <p className="mb-4 text-center text-dim">Open a repo to use <b className="text-ink">{tool.name}</b>.</p>
               <OpenRepo />
             </div>
           ) : (
-            <Impl key={repo.openedAt} />
+            <Impl key={repo?.openedAt ?? "none"} />
           )}
         </div>
         <footer className="flex shrink-0 items-center justify-between border-t border-line px-4 py-1.5 text-xs text-faint">
           <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-accent" /> {repo ? repo.root : "No repo open"}</span>
-          <span>Runs on this machine · nothing uploaded</span>
+          <span>{mode === "hosted" ? "Read-only · temporary copy · never runs the code" : "Runs on this machine · nothing uploaded"}</span>
         </footer>
       </div>
     </Layout>

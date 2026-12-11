@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { CircleCheck, CircleX, Info, RefreshCw, TriangleAlert } from "lucide-react";
 import { useApi } from "../lib/api";
+import { useRepo } from "../lib/repo";
 import { Badge, CopyButton, ErrorBox, Loading, Panel } from "../components/ui";
 import { fileLink } from "./Overview";
 
@@ -16,8 +17,9 @@ const ICON = {
 };
 
 export function SetupDoctor() {
+  const hosted = useRepo().mode === "hosted";
   const { data, error, loading, reload } = useApi<Data>("/tools/setup");
-  if (loading) return <Loading label="Checking your machine against the repo…" />;
+  if (loading) return <Loading label={hosted ? "Reading the requirements…" : "Checking your machine against the repo…"} />;
   if (error) return <div className="p-6"><ErrorBox message={error} /></div>;
   if (!data) return null;
 
@@ -42,7 +44,7 @@ export function SetupDoctor() {
         </button>
       </div>
 
-      <Panel title="Your machine vs. this repo">
+      <Panel title={hosted ? "What you'll need" : "Your machine vs. this repo"}>
         <ul className="divide-y divide-line">
           {data.checks.map((c, i) => (
             <li key={i} className="flex items-start gap-3 px-4 py-3">
@@ -89,7 +91,7 @@ export function SetupDoctor() {
           <div className="flex flex-wrap gap-1.5 p-4">{data.services.map((s) => <Badge key={s}>{s}</Badge>)}</div>
         </Panel>
       )}
-      <p className="text-xs text-faint">Setup Doctor only reads files and runs <code>--version</code> checks. It never runs the repo's own scripts.</p>
+      <p className="text-xs text-faint">{hosted ? "On the web version, requirements come from the repo's files. Run RepoMind locally to also check your own machine." : <>Setup Doctor only reads files and runs <code>--version</code> checks. It never runs the repo's own scripts.</>}</p>
     </div>
   );
 }

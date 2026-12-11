@@ -2,6 +2,8 @@ import { useState } from "react";
 import { CircleCheck, CircleX, Loader2, Lock, Plug, Play } from "lucide-react";
 import { api, useApi } from "../lib/api";
 import { CopyButton, ErrorBox, Loading, Panel } from "../components/ui";
+import { useRepo } from "../lib/repo";
+import { SITE } from "../site";
 
 interface Config { node: string; script: string; repo: string; repoName: string }
 interface SelfTest { ok: boolean; ms: number; tools: { name: string; title: string; description: string }[]; sample: { files: number; languages: string[]; technologies: string[] } }
@@ -33,6 +35,36 @@ function snippet(client: Client, c: Config, pinned: boolean) {
 }
 
 export function McpServer() {
+  const { mode } = useRepo();
+  if (mode === "hosted") return <McpHostedNotice />;
+  return <McpServerLocal />;
+}
+
+/** On the web version the MCP server can't run: it has to live next to the AI tool, on your computer. */
+function McpHostedNotice() {
+  const steps = [
+    `git clone ${SITE.sourceCode || "https://github.com/beingsoham/RepoMind"} && cd RepoMind`,
+    "npm install",
+    "npm run dev   # then open http://localhost:5173 → Export → MCP Server",
+  ];
+  return (
+    <div className="mx-auto max-w-3xl space-y-5 p-6">
+      <div>
+        <h1 className="text-3xl font-extrabold tracking-tight">MCP server</h1>
+        <p className="mt-1 text-dim">Give Claude Code, Cursor or VS Code RepoMind's 24 read-only tools for your repository.</p>
+      </div>
+      <Panel title={<span className="flex items-center gap-1.5"><Lock size={14} /> Runs on your computer</span>}>
+        <div className="space-y-3 p-4 text-sm text-dim">
+          <p>AI coding tools start MCP servers on the same machine as your code, so this part of RepoMind can't run on the website. Install RepoMind locally (free, takes a minute) and the setup page there gives you a copy-paste command for your AI tool:</p>
+          <pre className="overflow-x-auto rounded-lg border border-line bg-bg p-3 font-mono text-xs text-ink">{steps.join("\n")}</pre>
+          <p>Locally, RepoMind also works on private code, and nothing is uploaded.</p>
+        </div>
+      </Panel>
+    </div>
+  );
+}
+
+function McpServerLocal() {
   const config = useApi<Config>("/tools/mcp/config");
   const [client, setClient] = useState<Client>("claude-code");
   const [pinned, setPinned] = useState(true);

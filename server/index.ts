@@ -32,7 +32,7 @@ import { WINDOWS, type Window } from "./tools/gitlog.ts";
 import { localOnly, requireJson, securityHeaders } from "./security.ts";
 import { CONFIG } from "./config.ts";
 import { sessionMiddleware, setSessionRepo, sessionCount } from "./session.ts";
-import { hostedStats } from "./repo.ts";
+import { hostedStats, type Repo } from "./repo.ts";
 import rateLimit from "express-rate-limit";
 
 // Local: 127.0.0.1 only. Hosted: REPOMIND_HOST (default 0.0.0.0) behind a reverse proxy.
@@ -67,17 +67,18 @@ const localOnlyFeature = (what: string) => () => {
 const wrap = (fn: (req: Request) => Promise<unknown>) => (req: Request, res: Response, next: NextFunction) =>
   fn(req).then((data) => res.json(data), next);
 
+const runWithRepoInfo = (r: Repo) => ({ name: r.name, root: CONFIG.hosted ? r.name : r.root, source: r.source ?? r.root, isGit: r.isGit, fileCount: r.files.length, openedAt: r.openedAt, truncated: r.truncated });
 const repoInfo = () => {
   const r = getRepo();
   // Hosted: don't reveal server paths; the repo's name is enough.
-  return { name: r.name, root: CONFIG.hosted ? r.name : r.root, isGit: r.isGit, fileCount: r.files.length, openedAt: r.openedAt, truncated: r.truncated };
+  return { name: r.name, root: CONFIG.hosted ? r.name : r.root, source: r.source ?? r.root, isGit: r.isGit, fileCount: r.files.length, openedAt: r.openedAt, truncated: r.truncated };
 };
 
 app.get("/api/repo", wrap(async () => { try { return repoInfo(); } catch { return null; } }));
 app.post("/api/repo/open", wrap(async (req) => {
   const repo = await openRepo(String(req.body?.input ?? ""));
-  if (CONFIG.hosted) { setSessionRepo(req, repo); return { name: repo.name, root: repo.name, isGit: repo.isGit, fileCount: repo.files.length, openedAt: repo.openedAt, truncated: repo.truncated }; }
-  return repoInfo();
+  if (CONFIG.hosted) setSessionRepo(req, repo);
+  return runWithRepoInfo(repo);
 }));
 app.get("/api/recent", wrap(async () => (CONFIG.hosted ? [] : getRecent())));
 app.delete("/api/recent", wrap(async () => { localOnlyFeature("The recent-repositories list")(); await clearRecent(); return { ok: true }; }));

@@ -36,6 +36,8 @@ export interface FileEntry { path: string; size: number }
 
 export interface Repo {
   root: string;
+  /** What to pass to openRepo to open it again (folder path or repository link). */
+  source?: string;
   name: string;
   isGit: boolean;
   files: FileEntry[];
@@ -173,7 +175,7 @@ async function openHosted(input: string): Promise<Repo> {
         await fs.rm(dest, { recursive: true, force: true });
         throw new HttpError(413, `That repository is too big for the web version (${Math.round(mb)} MB, limit ${CONFIG.maxRepoMb} MB). Run RepoMind locally for big repos.`);
       }
-      const repo = await scanRepo(dest, label);
+      const repo = { ...(await scanRepo(dest, label)), source: url.replace(/\.git$/, "") };
       shared.set(key, { repo, fetched: Date.now(), used: Date.now() });
       return repo;
     } finally { release(); inFlight.delete(key); }
@@ -230,7 +232,7 @@ export async function openRepo(input: string, opts: { remember?: boolean } = {})
   if (!stat?.isDirectory()) throw new HttpError(404, `Folder not found: ${root}`);
   refuseUnsafeRoot(await fs.realpath(root));
 
-  current = await scanRepo(root, path.basename(root));
+  current = { ...(await scanRepo(root, path.basename(root))), source: isGitUrl(trimmed) ? trimmed : root };
   if (opts.remember !== false) await rememberRecent(isGitUrl(trimmed) ? trimmed : root, current.name);
   return current;
 }

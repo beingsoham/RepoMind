@@ -31,7 +31,7 @@ export interface Tool {
 
 export const categories: Category[] = [
   { id: "understand", name: "Understand", title: "Understand the repo", blurb: "Get the big picture: languages, stack, structure and a guided tour.", color: "var(--color-c-blue)", icon: Compass },
-  { id: "run", name: "Run & Setup", title: "Run & setup tools", blurb: "Get any repo running on your machine, step by step.", color: "var(--color-c-green)", icon: Stethoscope },
+  { id: "run", name: "Run & Setup", title: "Run & setup tools", blurb: "Get any repo running, step by step.", color: "var(--color-c-green)", icon: Stethoscope },
   { id: "search", name: "Search", title: "Search tools", blurb: "Find code, symbols and routes instantly.", color: "var(--color-c-cyan)", icon: Search },
   { id: "architecture", name: "Architecture", title: "Architecture tools", blurb: "See how the pieces connect: imports, layers, APIs and data.", color: "var(--color-c-violet)", icon: Network },
   { id: "change", name: "Change Safely", title: "Change-safely tools", blurb: "Know what you'll break before you edit.", color: "var(--color-c-amber)", icon: Radar },
@@ -54,7 +54,7 @@ export const tools: Tool[] = [
 
   // Run & Setup
   { id: "setup-doctor", name: "Setup Doctor", category: "run", icon: Stethoscope, status: "ready", featured: true,
-    description: "Checks your machine and gives exact steps to run this repo.", keywords: "install run setup versions node python" },
+    description: "What a repo needs and the exact steps to run it (locally it also checks your machine).", keywords: "install run setup versions node python" },
   { id: "env-map", name: "Env Var Map", category: "run", icon: KeyRound, status: "ready", featured: true,
     description: "Every environment variable the code reads, where, and which are undocumented.", keywords: "dotenv environment config" },
 
