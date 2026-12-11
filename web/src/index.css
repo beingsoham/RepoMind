@@ -57,7 +57,10 @@ body {
   background-image: repeating-linear-gradient(135deg, color-mix(in oklab, var(--color-ink) 4%, transparent) 0 1px, transparent 1px 10px);
 }
 
-:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 6px; }
+/* In the base layer so utilities like `outline-none` win: search inputs sit inside a box that shows its own focus ring. */
+@layer base {
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 6px; }
+}
 
 /* ---- Theme transition (see components/ThemeToggle.tsx) ---- */
 ::view-transition-old(root),
