@@ -65,8 +65,8 @@ export const tools: Tool[] = [
     description: "Every function, class and type, parsed with Tree-sitter.", keywords: "functions classes definitions" },
 
   // Architecture
-  { id: "dependency-graph", name: "Dependency Graph", category: "architecture", icon: Network, status: "soon", featured: true,
-    description: "Interactive import graph with cycle detection.", keywords: "imports modules cycles" },
+  { id: "dependency-graph", name: "Dependency Graph", category: "architecture", icon: Network, status: "ready", featured: true,
+    description: "Who imports whom, cycles, hub files and what breaks when a file changes.", keywords: "imports modules cycles" },
   { id: "architecture-diagram", name: "Architecture Diagram", category: "architecture", icon: Boxes, status: "soon",
     description: "Layered diagram from folders, imports and routes, exported as Mermaid.", keywords: "mermaid layers components" },
   { id: "routes", name: "API Routes", category: "architecture", icon: Route, status: "soon",

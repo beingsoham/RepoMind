@@ -12,6 +12,7 @@ import { FileExplorer } from "../tools/FileExplorer";
 import { SetupDoctor } from "../tools/SetupDoctor";
 import { EnvMap } from "../tools/EnvMap";
 import { CodeSearch } from "../tools/CodeSearch";
+import { DependencyGraph } from "../tools/DependencyGraph";
 
 const IMPLEMENTATIONS: Record<string, ComponentType> = {
   overview: Overview,
@@ -19,6 +20,7 @@ const IMPLEMENTATIONS: Record<string, ComponentType> = {
   "setup-doctor": SetupDoctor,
   "env-map": EnvMap,
   "code-search": CodeSearch,
+  "dependency-graph": DependencyGraph,
 };
 
 export function CategoryPage() {
