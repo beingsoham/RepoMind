@@ -10,6 +10,7 @@ import { setupDoctor } from "./tools/setup.ts";
 import { search } from "./tools/search.ts";
 import { dependencyGraph, dependentsOf } from "./tools/graph.ts";
 import { blastRadius, changedFiles } from "./tools/blast.ts";
+import { hotspots, type Window } from "./tools/hotspots.ts";
 import { localOnly, requireJson, securityHeaders } from "./security.ts";
 
 const PORT = Number(process.env.REPOMIND_PORT ?? 4317);
@@ -78,6 +79,12 @@ app.get("/api/tools/blast", wrap(async (req) => {
 app.get("/api/tools/blast/changes", wrap(async () => {
   const files = await changedFiles();
   return { files, result: files.length ? await blastRadius(files.slice(0, 200)) : null };
+}));
+
+app.get("/api/tools/hotspots", wrap(async (req) => {
+  const w = String(req.query.window ?? "1y");
+  if (!["90d", "1y", "all"].includes(w)) throw new HttpError(400, "window must be 90d, 1y or all.");
+  return hotspots(w as Window);
 }));
 
 app.use("/api", (_req, res) => res.status(404).json({ error: "Unknown API route." }));
