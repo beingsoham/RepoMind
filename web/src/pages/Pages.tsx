@@ -29,6 +29,8 @@ import { ArchitectureDiagram } from "../tools/ArchitectureDiagram";
 import { SymbolExplorer } from "../tools/SymbolExplorer";
 import { DataModel } from "../tools/DataModel";
 import { CodebaseTour } from "../tools/CodebaseTour";
+import { GoodFirstFiles } from "../tools/GoodFirstFiles";
+import { DocsDrift } from "../tools/DocsDrift";
 
 const IMPLEMENTATIONS: Record<string, ComponentType> = {
   overview: Overview,
@@ -53,6 +55,8 @@ const IMPLEMENTATIONS: Record<string, ComponentType> = {
   symbols: SymbolExplorer,
   "data-model": DataModel,
   tour: CodebaseTour,
+  "first-files": GoodFirstFiles,
+  "docs-drift": DocsDrift,
 };
 
 export function CategoryPage() {

@@ -89,10 +89,10 @@ export const tools: Tool[] = [
     description: "Most-changed files: where the important code lives.", keywords: "churn activity" },
 
   // Contribute
-  { id: "first-files", name: "Good First Files", category: "contribute", icon: Sprout, status: "soon",
-    description: "Small, tested, stable files: a safe place to start.", keywords: "beginner newcomer" },
-  { id: "docs-drift", name: "Docs Drift Check", category: "contribute", icon: FileWarning, status: "soon",
-    description: "README mentions of scripts, routes and variables that no longer exist.", keywords: "stale readme" },
+  { id: "first-files", name: "Good First Files", category: "contribute", icon: Sprout, status: "ready", featured: true,
+    description: "Small, tested, stable files and TODO notes: a safe place for a first change.", keywords: "beginner newcomer" },
+  { id: "docs-drift", name: "Docs Drift Check", category: "contribute", icon: FileWarning, status: "ready",
+    description: "Docs that mention scripts, make targets, variables, files or routes that no longer exist.", keywords: "stale readme" },
 
   // Security
   { id: "secrets", name: "Secrets Scan", category: "security", icon: ShieldAlert, status: "ready", featured: true,
