@@ -1,6 +1,7 @@
 // Co-change map: files that are usually committed together ("logical coupling").
 // Pairs with no import link between them are "hidden coupling": a dependency graph can't see them,
 // so they are the easiest to forget when making a change.
+import { LRU } from "../lru.ts";
 import { getRepo } from "../repo.ts";
 import { history, NOISE_FILE, type Window } from "./gitlog.ts";
 import { dependencyGraph } from "./graph.ts";
@@ -31,7 +32,7 @@ export interface CoChangeResult {
   pairs: Pair[]; // strongest 300
 }
 
-const cache = new Map<string, { pairs: Pair[]; commitsUsed: number; bulkSkipped: number; shallow: boolean; minShared: number }>();
+const cache = new LRU<string, { pairs: Pair[]; commitsUsed: number; bulkSkipped: number; shallow: boolean; minShared: number }>(12);
 
 async function compute(window: Window) {
   const repo = getRepo();
@@ -83,7 +84,6 @@ async function compute(window: Window) {
   }
   pairs.sort((x, y) => y.degree - x.degree || y.shared - x.shared);
   const result = { pairs, commitsUsed, bulkSkipped, shallow, minShared };
-  cache.clear();
   cache.set(key, result);
   return result;
 }

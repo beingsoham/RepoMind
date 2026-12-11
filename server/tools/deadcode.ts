@@ -2,6 +2,7 @@
 // package.json dependencies nothing references. Static and conservative: anything it can't
 // prove is unused (dynamic imports, barrels, framework conventions) is treated as used.
 // Deliberately not using knip: it loads the repo's config files, i.e. runs the repo's code.
+import { LRU } from "../lru.ts";
 import path from "node:path";
 import { getRepo, readText } from "../repo.ts";
 import { dependencyGraph, importResolver, stripComments, langOf } from "./graph.ts";
@@ -192,12 +193,13 @@ async function unusedDependencies(externalNames: Set<string>): Promise<UnusedDep
 
 // ---------- Main ----------
 
-let cache: { key: string; result: DeadCodeResult } | null = null;
+const cache = new LRU<string, DeadCodeResult>(8);
 
 export async function deadCode(): Promise<DeadCodeResult> {
   const repo = getRepo();
   const key = `${repo.root}@${repo.openedAt}`;
-  if (cache?.key === key) return cache.result;
+  const hit = cache.get(key);
+  if (hit) return hit;
 
   const graph = await dependencyGraph();
   const notes: string[] = [];
@@ -272,6 +274,6 @@ export async function deadCode(): Promise<DeadCodeResult> {
   if (!entries.size && sources.length) notes.push("No entry points were recognised, so every file looks unused. Results are unreliable for this repo.");
 
   const result: DeadCodeResult = { entries: entries.size, analysedFiles: sources.length, unusedFiles, unusedExports, unusedDeps, notes };
-  cache = { key, result };
+  cache.set(key, result);
   return result;
 }

@@ -1,6 +1,7 @@
 // Dependency graph: parse imports per language, resolve them to files in the repo,
 // then find cycles, hubs and unresolved imports. Deterministic, no AI.
 // Parsing is regex-based for now (comments are stripped first); Tree-sitter can replace it later.
+import { LRU } from "../lru.ts";
 import path from "node:path";
 import { getRepo, readText, type Repo } from "../repo.ts";
 
@@ -272,7 +273,7 @@ function isMinified(p: string, text: string) {
   return long > 0 && long / lines.length > 0.2;
 }
 
-const cache = new Map<string, Graph>();
+const cache = new LRU<string, Graph>(8);
 
 export async function dependencyGraph(): Promise<Graph> {
   const repo = getRepo();
@@ -346,7 +347,6 @@ export async function dependencyGraph(): Promise<Graph> {
     cycles,
     stats: { files: nodes.size, edges: edges.length, external: external.size, cycles: cycles.length, unresolved: unresolved.length },
   };
-  cache.clear(); // keep only the current repo's graph in memory
   cache.set(key, graph);
   return graph;
 }

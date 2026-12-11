@@ -1,5 +1,6 @@
 // Hotspots: files that change often AND are large. These are where bugs and effort concentrate
 // (change frequency × size, the classic "code as a crime scene" heuristic). Built from `git log`.
+import { LRU } from "../lru.ts";
 import { getRepo, readText } from "../repo.ts";
 import { history, NOISE_FILE, type Window } from "./gitlog.ts";
 import { languageOf } from "./languages.ts";
@@ -33,7 +34,7 @@ export interface HotspotsResult {
 
 interface Acc { commits: number; added: number; removed: number; authors: Map<string, number>; last: number }
 
-const cache = new Map<string, HotspotsResult>();
+const cache = new LRU<string, HotspotsResult>(12);
 
 export async function hotspots(window: Window = "1y"): Promise<HotspotsResult> {
   const repo = getRepo();
@@ -99,7 +100,6 @@ export async function hotspots(window: Window = "1y"): Promise<HotspotsResult> {
     weekly: weekly.map((c, i) => ({ week: weekStart - (51 - i) * WEEK, commits: c })),
     files,
   };
-  cache.clear();
   cache.set(key, result);
   return result;
 }

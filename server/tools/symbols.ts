@@ -1,5 +1,6 @@
 // Symbol Explorer: functions, classes, types and more across JS/TS, Python, Go, Rust and Java/Kotlin.
 // Regex-based (comments stripped first), so it's fast and needs no native parsers.
+import { LRU } from "../lru.ts";
 import { getRepo, readText } from "../repo.ts";
 import { stripComments, langOf } from "./graph.ts";
 
@@ -51,12 +52,13 @@ const familyOf = (p: string) => {
   return /\.(java|kt|kts|scala)$/.test(p) ? "jvm" : null;
 };
 
-let cache: { key: string; symbols: Sym[] } | null = null;
+const cache = new LRU<string, Sym[]>(8);
 
 export async function allSymbols(): Promise<Sym[]> {
   const repo = getRepo();
   const key = `${repo.root}@${repo.openedAt}`;
-  if (cache?.key === key) return cache.symbols;
+  const hit = cache.get(key);
+  if (hit) return hit;
   const out: Sym[] = [];
   for (const f of repo.files) {
     const fam = familyOf(f.path);
@@ -75,7 +77,7 @@ export async function allSymbols(): Promise<Sym[]> {
       }
     });
   }
-  cache = { key, symbols: out };
+  cache.set(key, out);
   return out;
 }
 

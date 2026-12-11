@@ -1,6 +1,7 @@
 // Ownership: who knows each part of the code, and where knowledge is concentrated in one person.
 // Knowledge = lines a person changed in a file, weighted by recency (half-life 1 year), from git history.
 // That's fast for whole repos; exact line ownership for a single file comes from `git blame` on demand.
+import { LRU } from "../lru.ts";
 import path from "node:path";
 import { getRepo, run, safePath, HttpError, BINARY_EXT, ext } from "../repo.ts";
 import { history, NOISE_FILE } from "./gitlog.ts";
@@ -57,12 +58,13 @@ function shares(m: Map<string, number>, limit = 5): Share[] {
 
 const add = (m: Map<string, number>, k: string, v: number) => m.set(k, (m.get(k) ?? 0) + v);
 
-let cache: { key: string; result: OwnershipResult } | null = null;
+const cache = new LRU<string, OwnershipResult>(8);
 
 export async function ownership(): Promise<OwnershipResult> {
   const repo = getRepo();
   const key = `${repo.root}@${repo.openedAt}`;
-  if (cache?.key === key) return cache.result;
+  const hit = cache.get(key);
+  if (hit) return hit;
 
   const { shallow, commits } = await history("all");
   const current = new Set(repo.files.map((f) => f.path));
@@ -166,7 +168,7 @@ export async function ownership(): Promise<OwnershipResult> {
   risks.sort((x, y) => Number(y.kind === "inactive-owner") - Number(x.kind === "inactive-owner") || y.files - x.files);
 
   const result: OwnershipResult = { shallow, authors, areas, files, risks, botsIgnored: bots.size };
-  cache = { key, result };
+  cache.set(key, result);
   return result;
 }
 

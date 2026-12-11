@@ -5,6 +5,7 @@
 // Go: net/http (incl. "GET /x" patterns), Gin, Echo, Fiber, Chi (incl. group variables).
 // Rust: Axum, Actix Web, Rocket.
 // Hand-written routing (match on the path) in Rust and JS workers.
+import { LRU } from "../lru.ts";
 import { getRepo, readText } from "../repo.ts";
 import { importResolver, stripComments, langOf } from "./graph.ts";
 
@@ -279,7 +280,7 @@ function scanManualJs(file: string, src: string): Route[] {
 
 // ---------- Main ----------
 
-let cache: { key: string; result: RoutesResult } | null = null;
+const cache = new LRU<string, RoutesResult>(8);
 
 export interface RoutesResult {
   routes: Route[];
@@ -290,7 +291,8 @@ export interface RoutesResult {
 export async function apiRoutes(): Promise<RoutesResult> {
   const repo = getRepo();
   const key = `${repo.root}@${repo.openedAt}`;
-  if (cache?.key === key) return cache.result;
+  const hit = cache.get(key);
+  if (hit) return hit;
 
   const resolve = await importResolver();
   const routes: Route[] = [];
@@ -372,7 +374,7 @@ export async function apiRoutes(): Promise<RoutesResult> {
     frameworks: [...fw.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count),
     duplicates,
   };
-  cache = { key, result };
+  cache.set(key, result);
   return result;
 }
 

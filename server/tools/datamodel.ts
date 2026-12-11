@@ -1,5 +1,6 @@
 // Data Model: entities, fields and relations from schema definitions, plus an ER diagram (Mermaid).
 // Supports Prisma, SQL CREATE TABLE, Django, SQLAlchemy, Mongoose, TypeORM and Drizzle. Static parsing only.
+import { LRU } from "../lru.ts";
 import { getRepo, readText } from "../repo.ts";
 import { stripComments } from "./graph.ts";
 
@@ -174,7 +175,7 @@ function drizzle(file: string, src: string): Entity[] {
   return out;
 }
 
-let cache: { key: string; result: ReturnType<typeof finish> } | null = null;
+const cache = new LRU<string, ReturnType<typeof finish>>(8);
 
 function finish(entities: Entity[]) {
   // Resolve SQLAlchemy "table" references to class names.
@@ -210,7 +211,8 @@ function finish(entities: Entity[]) {
 export async function dataModel() {
   const repo = getRepo();
   const key = `${repo.root}@${repo.openedAt}`;
-  if (cache?.key === key) return cache.result;
+  const hit = cache.get(key);
+  if (hit) return hit;
   const entities: Entity[] = [];
   for (const f of repo.files) {
     if (f.size > 1_000_000 || /(^|\/)(node_modules|dist|vendor|testdata|fixtures?)\//.test(f.path)) continue;
@@ -228,6 +230,6 @@ export async function dataModel() {
   const seen = new Map<string, Entity>();
   for (const e of entities) seen.set(`${e.source}:${e.name.toLowerCase()}`, e);
   const result = finish([...seen.values()].sort((a, b) => a.name.localeCompare(b.name)));
-  cache = { key, result };
+  cache.set(key, result);
   return result;
 }

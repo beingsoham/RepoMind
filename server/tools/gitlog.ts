@@ -1,6 +1,7 @@
 // Shared git history reader for history-based tools (Hotspots, Co-change, …).
 // Reads the full log once per opened repo and filters by date in code: `git log --since` stops at the
 // first commit older than the cutoff, silently dropping newer commits behind out-of-order dates.
+import { LRU } from "../lru.ts";
 import { getRepo, run, HttpError } from "../repo.ts";
 
 export type Window = "90d" | "1y" | "all";
@@ -14,13 +15,14 @@ export interface FileChange { path: string; added: number; removed: number }
 export interface Commit { at: number; author: string; files: FileChange[] }
 export interface History { shallow: boolean; commits: Commit[] }
 
-let cached: { key: string; history: History } | null = null;
+const cached = new LRU<string, History>(8);
 
 async function readAll(): Promise<History> {
   const repo = getRepo();
   if (!repo.isGit) throw new HttpError(400, "This tool needs git history, and this folder is not a git repository.");
   const key = `${repo.root}@${repo.openedAt}`;
-  if (cached?.key === key) return cached.history;
+  const hit = cached.get(key);
+  if (hit) return hit;
 
   const shallow = (await run("git", ["-C", repo.root, "rev-parse", "--is-shallow-repository"]).catch(() => ({ stdout: "false" }))).stdout.trim() === "true";
   // \x1e starts each commit; header fields are split by \x1f; numstat lines follow.
@@ -47,7 +49,7 @@ async function readAll(): Promise<History> {
     commits.push({ at, author, files });
   }
   const history = { shallow, commits };
-  cached = { key, history };
+  cached.set(key, history);
   return history;
 }
 
