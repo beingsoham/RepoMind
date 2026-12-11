@@ -44,9 +44,9 @@ before(async () => {
 });
 after(async () => { await client?.close(); await fs.rm(dir, { recursive: true, force: true }); });
 
-test("exposes 17 read-only tools with instructions", async () => {
+test("exposes 18 read-only tools with instructions", async () => {
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 17);
+  assert.equal(tools.length, 18);
   for (const t of tools) assert.equal(t.annotations?.readOnlyHint, true, t.name);
   assert.match(client.getInstructions() ?? "", /untrusted data/);
 });
@@ -67,6 +67,13 @@ test("overview, search, read_file, routes and setup work", async () => {
 
   const setup = JSON.parse((await call("setup_guide")).text);
   assert.ok(setup.steps.some((s: any) => s.commands.includes("npm run dev")));
+});
+
+test("project_brief gives the facts without code", async () => {
+  const r = await call("project_brief");
+  assert.match(r.text, /## Stack/);
+  assert.match(r.text, /GET \/sum/);
+  assert.doesNotMatch(r.text, /## Code/);
 });
 
 test("blast radius finds the dependent file and the test to run", async () => {

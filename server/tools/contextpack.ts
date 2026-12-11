@@ -15,7 +15,7 @@ import { isTestFile } from "./blast.ts";
 
 export type PackMode = "key" | "focus" | "all";
 export type PackFormat = "markdown" | "xml";
-export interface PackOptions { mode: PackMode; focus?: string[]; budget: number; format: PackFormat; includeTests?: boolean }
+export interface PackOptions { mode: PackMode; focus?: string[]; budget: number; format: PackFormat; includeTests?: boolean; factsOnly?: boolean }
 export interface PackFile { path: string; tokens: number; reason: string }
 export interface PackResult {
   content: string;
@@ -164,7 +164,7 @@ export async function buildContextPack(opts: PackOptions): Promise<PackResult> {
   const blocks: string[] = [];
   let redactedLines = 0;
 
-  for (const c of candidates) {
+  for (const c of opts.factsOnly ? [] : candidates) {
     if (!eligible(c.path)) {
       if (opts.mode === "focus" && opts.focus?.includes(c.path)) skipped.push({ path: c.path, reason: NEVER.some((re) => re.test(c.path)) ? "never included (secrets, lockfile or generated)" : "binary or too large" });
       continue;
@@ -187,7 +187,7 @@ export async function buildContextPack(opts: PackOptions): Promise<PackResult> {
     used += t;
   }
 
-  const codeHeader = xml ? "" : `## Code (${files.length} files)`;
+  const codeHeader = xml || opts.factsOnly ? "" : `## Code (${files.length} files)`;
   const content = [header, codeHeader, ...blocks, xml ? "</repository>" : ""].filter(Boolean).join("\n\n") + "\n";
   return { content, tokens: estimateTokens(content), budget, files, skipped: skipped.slice(0, 200), redactedLines };
 }
