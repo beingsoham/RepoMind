@@ -15,6 +15,7 @@ import { coChange, coChangeFor } from "./tools/cochange.ts";
 import { ownership, blameFile } from "./tools/ownership.ts";
 import { deadCode } from "./tools/deadcode.ts";
 import { archDiff, refs, WORKTREE } from "./tools/archdiff.ts";
+import { apiRoutes } from "./tools/routes.ts";
 import { WINDOWS, type Window } from "./tools/gitlog.ts";
 import { localOnly, requireJson, securityHeaders } from "./security.ts";
 
@@ -103,6 +104,8 @@ app.get("/api/tools/deadcode", wrap(async () => deadCode()));
 app.get("/api/tools/archdiff/refs", wrap(async () => refs()));
 app.get("/api/tools/archdiff", wrap(async (req) =>
   archDiff(String(req.query.base ?? "HEAD"), String(req.query.head ?? WORKTREE))));
+
+app.get("/api/tools/routes", wrap(async () => apiRoutes()));
 
 app.use("/api", (_req, res) => res.status(404).json({ error: "Unknown API route." }));
 
