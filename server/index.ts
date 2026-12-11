@@ -23,6 +23,8 @@ import { buildContextPack, type PackMode, type PackFormat } from "./tools/contex
 import { generateDocs } from "./tools/docsgen.ts";
 import { architectureDiagram } from "./tools/archdiagram.ts";
 import { searchSymbols } from "./tools/symbols.ts";
+import { dataModel } from "./tools/datamodel.ts";
+import { codebaseTour, toCodeTour } from "./tools/tour.ts";
 import { WINDOWS, type Window } from "./tools/gitlog.ts";
 import { localOnly, requireJson, securityHeaders } from "./security.ts";
 
@@ -149,6 +151,12 @@ app.get("/api/tools/architecture", wrap(async () => architectureDiagram()));
 app.get("/api/tools/symbols", wrap(async (req) => searchSymbols(String(req.query.q ?? ""), {
   kind: req.query.kind ? String(req.query.kind) : undefined, exportedOnly: req.query.exported === "1", limit: Number(req.query.limit) || 300,
 })));
+
+app.get("/api/tools/datamodel", wrap(async () => dataModel()));
+app.get("/api/tools/tour", wrap(async () => {
+  const t = await codebaseTour();
+  return { ...t, codetour: toCodeTour(t.generatedFor, t.steps) };
+}));
 
 app.use("/api", (_req, res) => res.status(404).json({ error: "Unknown API route." }));
 
