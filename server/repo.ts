@@ -9,7 +9,7 @@ import os from "node:os";
 
 const run = promisify(execFile);
 
-export const DATA_DIR = path.join(os.homedir(), ".repomind");
+export const DATA_DIR = process.env.REPOMIND_DATA_DIR ?? path.join(os.homedir(), ".repomind");
 const CLONE_DIR = path.join(DATA_DIR, "repos");
 const RECENT_FILE = path.join(DATA_DIR, "recent.json");
 
@@ -57,7 +57,29 @@ function expandHome(p: string) {
 }
 
 function isGitUrl(s: string) {
-  return /^(https?:\/\/|git@)[^\s]+$/.test(s);
+  return /^(https:\/\/|git@)[^\s]+$/.test(s);
+}
+
+// Cloning: never prompt for credentials (would hang), only allow https/ssh transports
+// (blocks ext::, file:// and other local-command protocols, also for redirects and submodules).
+const GIT_ENV = {
+  ...process.env,
+  GIT_TERMINAL_PROMPT: "0",
+  GIT_ASKPASS: "echo",
+  SSH_ASKPASS: "echo",
+  GIT_ALLOW_PROTOCOL: "https:ssh",
+  GIT_SSH_COMMAND: "ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new",
+};
+
+/** Folders too broad or too sensitive to open as a "repo" (they'd expose ~/.ssh, /etc, ...). */
+function refuseUnsafeRoot(root: string) {
+  const home = os.homedir();
+  const forbidden = new Set([path.parse(root).root, home, "/etc", "/usr", "/var", "/bin", "/sbin", "/boot", "/proc", "/sys", "/dev", "/root"]);
+  if (forbidden.has(root)) throw new HttpError(400, `Refusing to open ${root}: pick a project folder instead.`);
+  for (const dir of [".ssh", ".gnupg", ".aws", ".config", ".kube", ".docker"]) {
+    const sensitive = path.join(home, dir);
+    if (root === sensitive || root.startsWith(sensitive + path.sep)) throw new HttpError(400, `Refusing to open ${root}: it may contain credentials.`);
+  }
 }
 
 async function cloneRepo(url: string): Promise<string> {
@@ -67,10 +89,10 @@ async function cloneRepo(url: string): Promise<string> {
   await fs.mkdir(CLONE_DIR, { recursive: true });
   try {
     await fs.access(path.join(dest, ".git"));
-    await run("git", ["-C", dest, "pull", "--ff-only", "--quiet"], { timeout: 60_000 }).catch(() => {});
+    await run("git", ["-C", dest, "pull", "--ff-only", "--quiet"], { timeout: 60_000, env: GIT_ENV }).catch(() => {});
   } catch {
     // Hooks are never cloned, so cloning cannot run repository code.
-    await run("git", ["clone", "--depth", "1", "--quiet", "--", url, dest], { timeout: 300_000 });
+    await run("git", ["clone", "--depth", "1", "--quiet", "--no-recurse-submodules", "--", url, dest], { timeout: 300_000, env: GIT_ENV });
   }
   return dest;
 }
@@ -103,10 +125,13 @@ async function listFiles(root: string, isGit: boolean): Promise<string[]> {
 export async function openRepo(input: string): Promise<Repo> {
   const trimmed = input.trim();
   if (!trimmed) throw new HttpError(400, "Enter a folder path or a git URL.");
+  if (trimmed.length > 2048) throw new HttpError(400, "That path is too long.");
+  if (/^http:\/\//.test(trimmed)) throw new HttpError(400, "Use an https:// git URL.");
   const root = isGitUrl(trimmed) ? await cloneRepo(trimmed) : path.resolve(expandHome(trimmed));
 
   const stat = await fs.stat(root).catch(() => null);
   if (!stat?.isDirectory()) throw new HttpError(404, `Folder not found: ${root}`);
+  refuseUnsafeRoot(await fs.realpath(root));
 
   const isGit = await fs.access(path.join(root, ".git")).then(() => true, () => false);
   let paths = await listFiles(root, isGit);

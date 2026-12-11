@@ -8,21 +8,17 @@ import { stack } from "./tools/stack.ts";
 import { envMap } from "./tools/env.ts";
 import { setupDoctor } from "./tools/setup.ts";
 import { search } from "./tools/search.ts";
+import { localOnly, requireJson, securityHeaders } from "./security.ts";
 
 const PORT = Number(process.env.REPOMIND_PORT ?? 4317);
 const HOST = "127.0.0.1"; // local only: never listen on the network
 
-const app = express();
-app.use(express.json({ limit: "1mb" }));
-
-// Reject cross-site requests: only the RepoMind UI on this machine may call the API.
-app.use("/api", (req, res, next) => {
-  const origin = req.headers.origin;
-  if (origin && !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
-    return res.status(403).json({ error: "Cross-origin requests are not allowed." });
-  }
-  next();
-});
+export const app = express();
+app.disable("x-powered-by");
+app.use(localOnly); // before anything else, including static files
+app.use(securityHeaders);
+app.use("/api", requireJson);
+app.use(express.json({ limit: "64kb" }));
 
 const wrap = (fn: (req: Request) => Promise<unknown>) => (req: Request, res: Response, next: NextFunction) =>
   fn(req).then((data) => res.json(data), next);
@@ -63,12 +59,18 @@ if (process.env.NODE_ENV === "production") {
 }
 
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-  const status = err instanceof HttpError ? err.status : err?.code === "ENOENT" ? 404 : 500;
+  // Express/body-parser errors carry their own 4xx status (413 too large, 400 bad JSON).
+  const parserStatus = Number(err?.status ?? err?.statusCode);
+  const status = err instanceof HttpError ? err.status
+    : err?.code === "ENOENT" ? 404
+    : parserStatus >= 400 && parserStatus < 500 ? parserStatus
+    : 500;
   if (status === 500) console.error(err);
-  res.status(status).json({ error: err?.message ?? "Unexpected error" });
+  // Never echo internal error details for unexpected failures.
+  res.status(status).json({ error: status === 500 ? "Unexpected server error." : err?.message ?? "Bad request" });
 });
 
-app.listen(PORT, HOST, async () => {
+if (process.env.NODE_ENV !== "test") app.listen(PORT, HOST, async () => {
   console.log(`RepoMind API on http://${HOST}:${PORT}`);
   // Reopen the last local repo so a restart doesn't lose your place. Git URLs are skipped (no network on startup).
   const last = (await getRecent())[0];
