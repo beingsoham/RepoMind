@@ -75,7 +75,7 @@ export const tools: Tool[] = [
   // Change safely
   { id: "blast-radius", name: "Blast Radius", category: "change", icon: Radar, status: "ready", featured: true,
     description: "What depends on this file, and which tests cover it.", keywords: "impact dependents" },
-  { id: "co-change", name: "Co-change Map", category: "change", icon: Link2, status: "soon",
+  { id: "co-change", name: "Co-change Map", category: "change", icon: Link2, status: "ready",
     description: "Files that usually change together, from git history.", keywords: "coupling git history" },
   { id: "arch-diff", name: "Architecture Diff", category: "change", icon: GitCompareArrows, status: "soon",
     description: "New dependencies, routes and cycles between two commits.", keywords: "compare commits" },

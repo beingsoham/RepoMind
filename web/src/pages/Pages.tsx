@@ -15,6 +15,7 @@ import { CodeSearch } from "../tools/CodeSearch";
 import { DependencyGraph } from "../tools/DependencyGraph";
 import { BlastRadius } from "../tools/BlastRadius";
 import { Hotspots } from "../tools/Hotspots";
+import { CoChange } from "../tools/CoChange";
 
 const IMPLEMENTATIONS: Record<string, ComponentType> = {
   overview: Overview,
@@ -25,6 +26,7 @@ const IMPLEMENTATIONS: Record<string, ComponentType> = {
   "dependency-graph": DependencyGraph,
   "blast-radius": BlastRadius,
   hotspots: Hotspots,
+  "co-change": CoChange,
 };
 
 export function CategoryPage() {

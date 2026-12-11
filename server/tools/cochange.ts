@@ -26,7 +26,9 @@ export interface CoChangeResult {
   commitsUsed: number;
   bulkSkipped: number;
   minShared: number;
-  pairs: Pair[];
+  totalPairs: number;
+  hiddenPairs: number;
+  pairs: Pair[]; // strongest 300
 }
 
 const cache = new Map<string, { pairs: Pair[]; commitsUsed: number; bulkSkipped: number; shallow: boolean; minShared: number }>();
@@ -88,7 +90,11 @@ async function compute(window: Window) {
 
 export async function coChange(window: Window = "1y"): Promise<CoChangeResult> {
   const r = await compute(window);
-  return { window, shallow: r.shallow, commitsUsed: r.commitsUsed, bulkSkipped: r.bulkSkipped, minShared: r.minShared, pairs: r.pairs.slice(0, 300) };
+  return {
+    window, shallow: r.shallow, commitsUsed: r.commitsUsed, bulkSkipped: r.bulkSkipped, minShared: r.minShared,
+    totalPairs: r.pairs.length, hiddenPairs: r.pairs.filter((p) => !p.linked).length,
+    pairs: r.pairs.slice(0, 300),
+  };
 }
 
 /** Files that tend to change together with `file`, strongest first. */
