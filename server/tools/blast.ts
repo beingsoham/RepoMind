@@ -32,7 +32,7 @@ export interface BlastResult {
 const CO_CHANGE_MIN_CONFIDENCE = 50;
 
 /** Test files that cover `file` by convention, even without an import edge (e.g. Go same-package tests). */
-function conventionTests(file: string, allFiles: string[]): string[] {
+export function conventionTests(file: string, allFiles: string[]): string[] {
   const dir = path.posix.dirname(file);
   const ext = path.posix.extname(file);
   const stem = path.posix.basename(file, ext).replace(/\.(test|spec)$/, "");

@@ -13,6 +13,10 @@ const PATTERNS: RegExp[] = [
   /os\.getenv\(\s*['"]([A-Z_][A-Z0-9_]*)['"]/g,
   /os\.(?:Getenv|LookupEnv)\(\s*"([A-Z_][A-Z0-9_]*)"/g,
   /env::var(?:_os)?\(\s*"([A-Z_][A-Z0-9_]*)"/g,
+  /(?<![\w.:])var(?:_os)?\(\s*"([A-Z_][A-Z0-9_]*)"/g, // Rust: use std::env::var; var("X")
+  /option_env!\(\s*"([A-Z_][A-Z0-9_]*)"/g,
+  /rerun-if-env-changed=([A-Z_][A-Z0-9_]*)/g,
+  /\benv\.(?:secret|var)\(\s*["']([A-Z_][A-Z0-9_]*)["']/g, // Cloudflare Workers (Rust and JS bindings)
   /env!\(\s*"([A-Z_][A-Z0-9_]*)"/g,
   /ENV\[\s*['"]([A-Z_][A-Z0-9_]*)['"]\s*\]/g,
   /ENV\.fetch\(\s*['"]([A-Z_][A-Z0-9_]*)['"]/g,
@@ -65,10 +69,10 @@ export async function envMap() {
     await Promise.all(
       sources.slice(i, i + 64).map(async (f) => {
         const text = await readText(f.path);
-        if (!text || !/env/i.test(text)) return;
+        if (!text || !/env|var(?:_os)?\(/i.test(text)) return;
         const lines = text.split("\n");
         lines.forEach((ln, idx) => {
-          if (!/env/i.test(ln)) return;
+          if (!/env|var(?:_os)?\(/i.test(ln)) return;
           for (const re of PATTERNS) {
             re.lastIndex = 0;
             for (const m of ln.matchAll(re)) {

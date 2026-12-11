@@ -25,6 +25,8 @@ import { architectureDiagram } from "./tools/archdiagram.ts";
 import { searchSymbols } from "./tools/symbols.ts";
 import { dataModel } from "./tools/datamodel.ts";
 import { codebaseTour, toCodeTour } from "./tools/tour.ts";
+import { goodFirstFiles } from "./tools/firstfiles.ts";
+import { docsDrift } from "./tools/docsdrift.ts";
 import { WINDOWS, type Window } from "./tools/gitlog.ts";
 import { localOnly, requireJson, securityHeaders } from "./security.ts";
 
@@ -157,6 +159,9 @@ app.get("/api/tools/tour", wrap(async () => {
   const t = await codebaseTour();
   return { ...t, codetour: toCodeTour(t.generatedFor, t.steps) };
 }));
+
+app.get("/api/tools/first-files", wrap(async () => goodFirstFiles()));
+app.get("/api/tools/docs-drift", wrap(async () => docsDrift()));
 
 app.use("/api", (_req, res) => res.status(404).json({ error: "Unknown API route." }));
 
