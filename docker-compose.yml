@@ -1,0 +1,37 @@
+# RepoMind website: the app plus Caddy, which gets and renews HTTPS certificates automatically.
+#   cp .env.hosted.example .env.hosted   # set DOMAIN and REPOMIND_PUBLIC_HOSTS
+#   docker compose --env-file .env.hosted up -d --build
+services:
+  repomind:
+    build: .
+    restart: unless-stopped
+    env_file: .env.hosted
+    volumes:
+      - repomind-data:/data
+    expose:
+      - "4317"
+    # Analysis is CPU- and disk-heavy; keep one busy visitor from starving the machine.
+    mem_limit: 3g
+    pids_limit: 512
+    security_opt:
+      - no-new-privileges:true
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - repomind
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DOMAIN=${DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  repomind-data:
+  caddy-data:
+  caddy-config:

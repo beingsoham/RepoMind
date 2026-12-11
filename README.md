@@ -1,13 +1,15 @@
 # RepoMind
 
-**Every repo tool. One place. On your machine.**
+**Every repo tool. One place.**
 
-Open any codebase (a local folder or a git URL) and understand it, run it, search it and document it, without jumping between ten different sites.
+Open any codebase and understand it, run it, search it, change it safely and document it, without jumping between ten different sites. 25 tools, one interface.
 
-- **100% local.** The server binds to `127.0.0.1`. Nothing is uploaded.
-- **Never runs repo code.** RepoMind only reads files and runs fixed `--version` checks.
-- **No AI guessing.** Deterministic parsing; every fact links to a real file and line.
-- **Free & open source** (MIT).
+- **No AI guessing.** Every answer comes from reading the code, manifests and git history, and links to the exact file and line.
+- **Runs on your machine.** The local server binds to `127.0.0.1`. Nothing is uploaded, and there's no account.
+- **Never runs repo code.** RepoMind only reads files and runs fixed inspection commands.
+- **Also a website.** Host it for public repositories (see [DEPLOY.md](DEPLOY.md)).
+- **Works with your AI.** A built-in MCP server gives Claude Code, Cursor or VS Code 24 read-only RepoMind tools.
+- Free and open source (MIT).
 
 ## Quick start
 
@@ -16,34 +18,87 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173 and paste a folder path (e.g. `~/Projects/my-app`) or a git URL.
+Open <http://localhost:5173> and paste a folder path (e.g. `~/Projects/my-app`) or a git URL.
 
-## Tools
+Optional extras (RepoMind tells you when one is missing):
+[ripgrep](https://github.com/BurntSushi/ripgrep) for fast search,
+[gitleaks](https://github.com/gitleaks/gitleaks) for secret scanning,
+[osv-scanner](https://github.com/google/osv-scanner) for vulnerable dependencies.
 
-| Status | Tool | What it does |
-|---|---|---|
-| ✅ | Repo Overview | Languages, lines of code, tech stack (with evidence), largest files |
-| ✅ | File Explorer | Tree + file viewer with line links |
-| ✅ | Setup Doctor | Checks your machine against the repo and gives exact run steps |
-| ✅ | Env Var Map | Every env var the code reads, where, and which are undocumented |
-| ✅ | Code Search | ripgrep-powered full-text / regex search |
-| 🔜 | Codebase Tour, Data Model, Symbol Explorer, Dependency Graph, Architecture Diagram, API Routes, Blast Radius, Co-change Map, Architecture Diff, Dead Code, Ownership, Hotspots, Good First Files, Docs Drift, Secrets Scan, Vulnerable Dependencies, Context Pack, Docs Generator, HTML Report, MCP Server | See `web/src/tools/registry.ts` |
+## The 25 tools
+
+| Category | Tools |
+|---|---|
+| **Understand** | Repo Overview · File Explorer · Codebase Tour (exports to VS Code CodeTour) · Data Model (Prisma, SQL, Django, SQLAlchemy, Mongoose, TypeORM, Drizzle) |
+| **Run & Setup** | Setup Doctor (checks your machine, exact run steps) · Env Var Map |
+| **Search** | Code Search (ripgrep) · Symbol Explorer (JS/TS, Python, Go, Rust, Java, Kotlin) |
+| **Architecture** | Dependency Graph · Architecture Diagram · API Routes (Express, Fastify, NestJS, Next.js, FastAPI, Flask, Django, Gin, Axum and more) |
+| **Change Safely** | Blast Radius (what breaks + which tests to run) · Co-change Map · Architecture Diff · Dead Code |
+| **History** | Ownership (bus factor, who to ask) · Hotspots |
+| **Contribute** | Good First Files · Docs Drift Check |
+| **Security** | Secrets Scan (gitleaks, values always redacted) · Vulnerable Dependencies (osv-scanner, offline by default) |
+| **Export** | Context Pack (for any AI chat, secrets stripped) · Docs Generator (README, ARCHITECTURE, SETUP, API) · HTML Report (one offline, script-free file) · MCP Server |
+
+## Use it from your AI coding tool (MCP)
+
+Open **Export → MCP Server** in the app for a copy-paste setup command, or:
+
+```bash
+claude mcp add repomind -- node /path/to/RepoMind/bin/repomind-mcp.mjs --repo /path/to/your/project
+```
+
+The MCP server is read-only, fixed to one repository, can't read outside it, and never uses the network.
+
+## Host it as a website
+
+```bash
+cp .env.hosted.example .env.hosted   # set DOMAIN and REPOMIND_PUBLIC_HOSTS
+docker compose --env-file .env.hosted up -d --build
+```
+
+Visitors can analyse **public** repositories on GitHub, GitLab, Codeberg and Bitbucket. Full guide, safety model and costs: [DEPLOY.md](DEPLOY.md).
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Local app with hot reload (UI on :5173, API on :4317) |
+| `npm run build` | Production UI build into `dist/` |
+| `npm start` | Local production server (serves `dist/`) |
+| `npm run start:hosted` | Hosted (website) mode |
+| `npm run mcp` | MCP server for the current folder |
+| `npm test` | All tests (unit, attack and end-to-end) |
+| `npm run security` | Semgrep, gitleaks, osv-scanner and npm audit on RepoMind itself |
+| `npm run typecheck` | TypeScript |
 
 ## Project layout
 
 ```
-server/            Express API (127.0.0.1:4317)
+server/
+  index.ts         API routes
+  config.ts        every environment variable, documented
   repo.ts          open/clone a repo, list files, safe file access
+  security.ts      host/origin checks, JSON-only writes, security headers
+  session.ts       hosted mode: one anonymous session per visitor
+  mcp.ts           the MCP server
   tools/*.ts       one module per analysis tool
 web/src/
   tools/registry.ts  every tool & category (drives sidebar, pages, search)
-  tools/*.tsx        one UI component per tool
-  pages/, components/
+  tools/*.tsx        one page per tool
+  pages/, components/, lib/
+  site.ts            contact details shown on the Contact page
+test/              node:test suites, incl. attack tests and an MCP end-to-end test
 ```
 
-**Adding a tool:** add an entry to `registry.ts`, a server module in `server/tools/`, a route in `server/index.ts`, and a component registered in `web/src/pages/Pages.tsx`.
+**Adding a tool:** add an entry to `registry.ts`, a server module in `server/tools/`, a route in `server/index.ts`, a page registered in `web/src/pages/Pages.tsx`, and a test.
+
+## Security
+
+- Local server listens on `127.0.0.1` only. Host/Origin checks block DNS rebinding and cross-site requests. Writes must be JSON.
+- Repository paths can't escape the repo, including through symlinks.
+- Repository text is untrusted: the UI never injects HTML, the Markdown preview builds elements directly, and the HTML report has a no-script CSP.
+- Every push runs Semgrep, gitleaks, osv-scanner and npm audit in CI, plus the test suite.
 
 ## Credits
 
-- Hero glass effect: [liquid-glass-react](https://github.com/rdev/liquid-glass-react) (MIT). Full refraction in Chromium browsers; others get a frosted blur.
-- Search: [ripgrep](https://github.com/BurntSushi/ripgrep) if installed, built-in fallback otherwise.
+[liquid-glass-react](https://github.com/rdev/liquid-glass-react) (MIT), [ripgrep](https://github.com/BurntSushi/ripgrep), [gitleaks](https://github.com/gitleaks/gitleaks), [osv-scanner](https://github.com/google/osv-scanner), [Model Context Protocol SDK](https://github.com/modelcontextprotocol/typescript-sdk), [lucide](https://lucide.dev), [Caddy](https://caddyserver.com).

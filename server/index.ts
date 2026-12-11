@@ -167,6 +167,11 @@ app.post("/api/tools/vulns/scan", wrap(async (req) => {
   if (!["offline", "download", "online"].includes(mode)) throw new HttpError(400, "mode must be offline, download or online.");
   // Hosted: the server's administrator manages the offline database; visitors can't trigger downloads.
   if (CONFIG.hosted && mode !== "offline") throw new HttpError(403, "On the web version, vulnerability checks use the server's offline database only.");
+  if (CONFIG.hosted) {
+    // The server fetches the public database itself the first time an ecosystem is seen.
+    const r = await scanVulns("offline");
+    return r.needsDownload && CONFIG.osvAutoDownload ? scanVulns("download") : r;
+  }
   return scanVulns(mode);
 }));
 
