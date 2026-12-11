@@ -101,4 +101,4 @@ test/              node:test suites, incl. attack tests and an MCP end-to-end te
 
 ## Credits
 
-[liquid-glass-react](https://github.com/rdev/liquid-glass-react) (MIT), [ripgrep](https://github.com/BurntSushi/ripgrep), [gitleaks](https://github.com/gitleaks/gitleaks), [osv-scanner](https://github.com/google/osv-scanner), [Model Context Protocol SDK](https://github.com/modelcontextprotocol/typescript-sdk), [lucide](https://lucide.dev), [Caddy](https://caddyserver.com).
+[liquid-glass-react](https://github.com/rdev/liquid-glass-react) (MIT), [ripgrep](https://github.com/BurntSushi/ripgrep), [gitleaks](https://github.com/gitleaks/gitleaks), [osv-scanner](https://github.com/google/osv-scanner), [Model Context Protocol SDK](https://github.com/modelcontextprotocol/typescript-sdk), [lucide](https://lucide.dev), [ELK / elkjs](https://github.com/kieler/elkjs) (EPL-2.0, diagram layout), [Caddy](https://caddyserver.com).
