@@ -10,7 +10,9 @@ import { setupDoctor } from "./tools/setup.ts";
 import { search } from "./tools/search.ts";
 import { dependencyGraph, dependentsOf } from "./tools/graph.ts";
 import { blastRadius, changedFiles } from "./tools/blast.ts";
-import { hotspots, type Window } from "./tools/hotspots.ts";
+import { hotspots } from "./tools/hotspots.ts";
+import { coChange, coChangeFor } from "./tools/cochange.ts";
+import { WINDOWS, type Window } from "./tools/gitlog.ts";
 import { localOnly, requireJson, securityHeaders } from "./security.ts";
 
 const PORT = Number(process.env.REPOMIND_PORT ?? 4317);
@@ -81,11 +83,14 @@ app.get("/api/tools/blast/changes", wrap(async () => {
   return { files, result: files.length ? await blastRadius(files.slice(0, 200)) : null };
 }));
 
-app.get("/api/tools/hotspots", wrap(async (req) => {
+const windowParam = (req: Request): Window => {
   const w = String(req.query.window ?? "1y");
-  if (!["90d", "1y", "all"].includes(w)) throw new HttpError(400, "window must be 90d, 1y or all.");
-  return hotspots(w as Window);
-}));
+  if (!WINDOWS.includes(w as Window)) throw new HttpError(400, "window must be 90d, 1y or all.");
+  return w as Window;
+};
+app.get("/api/tools/hotspots", wrap(async (req) => hotspots(windowParam(req))));
+app.get("/api/tools/cochange", wrap(async (req) => coChange(windowParam(req))));
+app.get("/api/tools/cochange/file", wrap(async (req) => coChangeFor(String(req.query.path ?? ""), windowParam(req))));
 
 app.use("/api", (_req, res) => res.status(404).json({ error: "Unknown API route." }));
 
