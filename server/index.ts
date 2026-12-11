@@ -8,6 +8,7 @@ import { stack } from "./tools/stack.ts";
 import { envMap } from "./tools/env.ts";
 import { setupDoctor } from "./tools/setup.ts";
 import { search } from "./tools/search.ts";
+import { dependencyGraph, dependentsOf } from "./tools/graph.ts";
 import { localOnly, requireJson, securityHeaders } from "./security.ts";
 
 const PORT = Number(process.env.REPOMIND_PORT ?? 4317);
@@ -48,6 +49,23 @@ app.get("/api/tools/env", wrap(async () => envMap()));
 app.get("/api/tools/setup", wrap(async () => setupDoctor()));
 app.get("/api/tools/search", wrap(async (req) =>
   search(String(req.query.q ?? ""), { regex: req.query.regex === "1", caseSensitive: req.query.case === "1" })));
+
+app.get("/api/tools/graph", wrap(async () => {
+  const g = await dependencyGraph();
+  return { ...g, edges: g.edges.length <= 20_000 ? g.edges : g.edges.slice(0, 20_000), truncatedEdges: g.edges.length > 20_000 };
+}));
+app.get("/api/tools/graph/file", wrap(async (req) => {
+  const g = await dependencyGraph();
+  const file = String(req.query.path ?? "");
+  if (!g.nodes.some((n) => n.id === file)) throw new HttpError(404, "That file is not part of the dependency graph.");
+  return {
+    file,
+    imports: g.edges.filter((e) => e.from === file).map((e) => ({ id: e.to, line: e.line })),
+    importedBy: g.edges.filter((e) => e.to === file).map((e) => ({ id: e.from, line: e.line })),
+    dependents: dependentsOf(g, file),
+    inCycle: g.cycles.find((c) => c.includes(file)) ?? null,
+  };
+}));
 
 app.use("/api", (_req, res) => res.status(404).json({ error: "Unknown API route." }));
 
