@@ -1,6 +1,7 @@
 // Architecture Diff: what changed structurally between two commits (or a commit and the working tree):
 // files, internal imports, cycles, external packages, tech stack, environment variables, hub files.
 // Old commits are read with `git archive` into a temp folder: read-only, no checkout, no hooks.
+import { CONFIG } from "../config.ts";
 import { spawn } from "node:child_process";
 import fs from "node:fs/promises";
 import { rmSync } from "node:fs";
@@ -34,7 +35,7 @@ async function resolveRef(ref: string): Promise<{ sha: string; label: string }> 
 // ---------- Snapshots (temp folders holding a commit's files) ----------
 
 const snapshots = new Map<string, { dir: string; repo: Repo }>();
-const MAX_SNAPSHOTS = 3;
+const MAX_SNAPSHOTS = CONFIG.hosted ? 12 : 3;
 
 async function extract(sha: string): Promise<Repo> {
   const repo = getRepo();

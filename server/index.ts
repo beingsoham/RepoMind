@@ -30,30 +30,63 @@ import { docsDrift } from "./tools/docsdrift.ts";
 import { buildReport, REPORT_SECTIONS, type ReportSection } from "./tools/report.ts";
 import { WINDOWS, type Window } from "./tools/gitlog.ts";
 import { localOnly, requireJson, securityHeaders } from "./security.ts";
+import { CONFIG } from "./config.ts";
+import { sessionMiddleware, setSessionRepo, sessionCount } from "./session.ts";
+import { hostedStats } from "./repo.ts";
+import rateLimit from "express-rate-limit";
 
-const PORT = Number(process.env.REPOMIND_PORT ?? 4317);
-const HOST = "127.0.0.1"; // local only: never listen on the network
+// Local: 127.0.0.1 only. Hosted: REPOMIND_HOST (default 0.0.0.0) behind a reverse proxy.
+const { port: PORT, host: HOST } = CONFIG;
 
 export const app = express();
 app.disable("x-powered-by");
+app.set("trust proxy", CONFIG.trustProxy ? 1 : false);
+app.get("/healthz", (_req, res) => { res.json({ ok: true, mode: CONFIG.mode }); });
 app.use(localOnly); // before anything else, including static files
 app.use(securityHeaders);
 app.use("/api", requireJson);
 app.use(express.json({ limit: "64kb" }));
+
+// Hosted: rate limits per client IP, and one session per visitor.
+const limiter = (windowMs: number, limit: number, message: string) =>
+  rateLimit({ windowMs, limit, standardHeaders: "draft-8", legacyHeaders: false, message: { error: message } });
+if (CONFIG.hosted) {
+  app.use("/api", limiter(10 * 60_000, CONFIG.rate.apiPer10Min, "Too many requests. Please slow down for a few minutes."));
+  app.use("/api/repo/open", limiter(60 * 60_000, CONFIG.rate.openPerHour, "You've opened a lot of repositories this hour. Try again later, or run RepoMind locally."));
+  for (const heavy of ["/api/tools/report", "/api/tools/contextpack", "/api/tools/archdiff", "/api/tools/vulns", "/api/tools/secrets"]) {
+    app.use(heavy, limiter(10 * 60_000, CONFIG.rate.heavyPer10Min, "This tool is busy. Try again in a few minutes."));
+  }
+}
+app.use(sessionMiddleware);
+
+/** Features that only make sense on your own computer. */
+const localOnlyFeature = (what: string) => () => {
+  if (CONFIG.hosted) throw new HttpError(403, `${what} runs on your own computer. Install RepoMind locally to use it.`);
+};
 
 const wrap = (fn: (req: Request) => Promise<unknown>) => (req: Request, res: Response, next: NextFunction) =>
   fn(req).then((data) => res.json(data), next);
 
 const repoInfo = () => {
   const r = getRepo();
-  return { name: r.name, root: r.root, isGit: r.isGit, fileCount: r.files.length, openedAt: r.openedAt, truncated: r.truncated };
+  // Hosted: don't reveal server paths; the repo's name is enough.
+  return { name: r.name, root: CONFIG.hosted ? r.name : r.root, isGit: r.isGit, fileCount: r.files.length, openedAt: r.openedAt, truncated: r.truncated };
 };
 
 app.get("/api/repo", wrap(async () => { try { return repoInfo(); } catch { return null; } }));
-app.post("/api/repo/open", wrap(async (req) => { await openRepo(String(req.body?.input ?? "")); return repoInfo(); }));
-app.get("/api/recent", wrap(async () => getRecent()));
-app.delete("/api/recent", wrap(async () => { await clearRecent(); return { ok: true }; }));
-app.get("/api/info", wrap(async () => ({ mode: "local", dataDir: DATA_DIR, version: "0.2.0" })));
+app.post("/api/repo/open", wrap(async (req) => {
+  const repo = await openRepo(String(req.body?.input ?? ""));
+  if (CONFIG.hosted) { setSessionRepo(req, repo); return { name: repo.name, root: repo.name, isGit: repo.isGit, fileCount: repo.files.length, openedAt: repo.openedAt, truncated: repo.truncated }; }
+  return repoInfo();
+}));
+app.get("/api/recent", wrap(async () => (CONFIG.hosted ? [] : getRecent())));
+app.delete("/api/recent", wrap(async () => { localOnlyFeature("The recent-repositories list")(); await clearRecent(); return { ok: true }; }));
+app.get("/api/info", wrap(async () => ({
+  mode: CONFIG.mode, version: CONFIG.version,
+  dataDir: CONFIG.hosted ? null : DATA_DIR,
+  gitHosts: CONFIG.gitHosts, maxRepoMb: CONFIG.maxRepoMb,
+  ...(CONFIG.hosted ? { stats: { sessions: sessionCount(), ...hostedStats() } } : {}),
+})));
 
 app.get("/api/files", wrap(async () => ({ files: getRepo().files })));
 app.get("/api/file", wrap(async (req) => {
@@ -131,11 +164,13 @@ app.get("/api/tools/vulns/status", wrap(async () => vulnStatus()));
 app.post("/api/tools/vulns/scan", wrap(async (req) => {
   const mode = String(req.body?.mode ?? "offline") as VulnMode;
   if (!["offline", "download", "online"].includes(mode)) throw new HttpError(400, "mode must be offline, download or online.");
+  // Hosted: the server's administrator manages the offline database; visitors can't trigger downloads.
+  if (CONFIG.hosted && mode !== "offline") throw new HttpError(403, "On the web version, vulnerability checks use the server's offline database only.");
   return scanVulns(mode);
 }));
 
-app.get("/api/tools/mcp/config", wrap(async () => mcpConfig()));
-app.post("/api/tools/mcp/selftest", wrap(async () => mcpSelfTest()));
+app.get("/api/tools/mcp/config", wrap(async () => { localOnlyFeature("The MCP server")(); return mcpConfig(); }));
+app.post("/api/tools/mcp/selftest", wrap(async () => { localOnlyFeature("The MCP server")(); return mcpSelfTest(); }));
 
 app.post("/api/tools/contextpack", wrap(async (req) => {
   const b = req.body ?? {};
@@ -192,7 +227,11 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
 });
 
 if (process.env.NODE_ENV !== "test") app.listen(PORT, HOST, async () => {
-  console.log(`RepoMind API on http://${HOST}:${PORT}`);
+  console.log(`RepoMind ${CONFIG.mode} server on http://${HOST}:${PORT}`);
+  if (CONFIG.hosted) {
+    if (!CONFIG.publicHosts.length) console.warn("WARNING: REPOMIND_PUBLIC_HOSTS is not set, so any Host header is accepted. Set it to your domain.");
+    return; // hosted: nothing to reopen
+  }
   // Reopen the last local repo so a restart doesn't lose your place. Git URLs are skipped (no network on startup).
   const last = (await getRecent())[0];
   if (last && !/^(https?:\/\/|git@)/.test(last.input)) await openRepo(last.input).catch(() => {});

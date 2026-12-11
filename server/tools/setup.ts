@@ -1,5 +1,6 @@
 // Setup Doctor: work out how to run a repo, check this machine, and produce exact steps.
 // Only reads files and runs fixed `--version` commands. Never runs anything from the repo.
+import { CONFIG } from "../config.ts";
 import { getRepo, hasFile, readText, tryVersion } from "../repo.ts";
 import { envMap } from "./env.ts";
 
@@ -26,6 +27,8 @@ function satisfies(installed: string, required: string): boolean | null {
 }
 
 function versionCheck(tool: string, installed: string | null, required: string | undefined, evidence?: string): Check {
+  // Hosted: the server's tools say nothing about the visitor's machine, so list the requirement only.
+  if (CONFIG.hosted) return { label: tool, status: "info", detail: required ? `Needs ${required}.` : "Any recent version.", evidence };
   if (!installed) {
     return { label: tool, status: "fail", detail: required ? `Not installed. Needs ${required}.` : "Not installed.", evidence };
   }
