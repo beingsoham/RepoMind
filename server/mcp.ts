@@ -27,6 +27,12 @@ import { archDiff, WORKTREE } from "./tools/archdiff.ts";
 import { scanSecrets } from "./tools/secrets.ts";
 import { scanVulns } from "./tools/vulns.ts";
 import { buildContextPack } from "./tools/contextpack.ts";
+import { searchSymbols } from "./tools/symbols.ts";
+import { dataModel } from "./tools/datamodel.ts";
+import { codebaseTour } from "./tools/tour.ts";
+import { goodFirstFiles } from "./tools/firstfiles.ts";
+import { docsDrift } from "./tools/docsdrift.ts";
+import { architectureDiagram } from "./tools/archdiagram.ts";
 
 // stdout carries the MCP protocol: anything else printed there would corrupt it.
 console.log = (...args: unknown[]) => console.error(...args);
@@ -247,6 +253,59 @@ export function createServer() {
     return r;
   }));
 
+  server.registerTool("find_symbol", {
+    title: "Find symbol",
+    description: "Find where a function, class, type, struct, trait or constant is defined (JS/TS, Python, Go, Rust, Java, Kotlin). Exact matches first.",
+    inputSchema: { name: z.string().min(1), kind: z.string().optional().describe("function, method, class, component, interface, type, enum, struct, trait or constant"), limit: z.number().int().min(1).max(200).default(30) },
+    annotations: readOnly,
+  }, tool(async ({ name, kind, limit }: { name: string; kind?: string; limit: number }) => {
+    const r = await searchSymbols(name, { kind, limit });
+    return { matched: r.matched, symbols: r.symbols.map((x) => `${x.kind} ${x.name}${x.exported ? "" : " (private)"}  ${x.file}:${x.line}  ${x.signature}`) };
+  }));
+
+  server.registerTool("architecture", {
+    title: "Architecture",
+    description: "How the folders depend on each other: areas with file counts and key files, imports between them (cycles marked), as data and a Mermaid diagram.",
+    inputSchema: {}, annotations: readOnly,
+  }, tool(async () => {
+    const d = await architectureDiagram();
+    return { areas: d.nodes.map((n) => ({ area: n.id, files: n.files, keyFiles: n.keyFiles })), imports: d.edges.map((e) => `${e.from} -> ${e.to} (${e.n})${e.back ? " [cycle]" : ""}`), mermaid: d.mermaid };
+  }));
+
+  server.registerTool("data_model", {
+    title: "Data model",
+    description: "Entities, fields and relations from Prisma, SQL, Django, SQLAlchemy, Mongoose, TypeORM and Drizzle definitions, plus an ER diagram.",
+    inputSchema: {}, annotations: readOnly,
+  }, tool(async () => {
+    const d = await dataModel();
+    if (!d.entities.length) return "No schema definitions found (Prisma, SQL CREATE TABLE, Django, SQLAlchemy, Mongoose, TypeORM, Drizzle).";
+    return { entities: d.entities.map((e) => ({ name: e.name, source: e.source, at: `${e.file}:${e.line}`, fields: e.fields.map((f) => `${f.name}: ${f.type}${f.pk ? " PK" : ""}${f.ref ? ` -> ${f.ref}` : ""}${f.nullable && !f.pk ? "?" : ""}`) })), relations: d.relations, mermaid: d.mermaid };
+  }));
+
+  server.registerTool("codebase_tour", {
+    title: "Codebase tour",
+    description: "A reading order for someone new: README, manifest, entry points (at the start line), core files, API, data model, config and a test, each with why it matters.",
+    inputSchema: {}, annotations: readOnly,
+  }, tool(async () => (await codebaseTour()).steps.map((x, i) => `${i + 1}. ${x.title} (${x.file}:${x.line}): ${x.description}`).join("\n")));
+
+  server.registerTool("good_first_files", {
+    title: "Good first files",
+    description: "Small, tested, stable files with few dependents (a safe first change), plus TODO/FIXME notes left in the code.",
+    inputSchema: {}, annotations: readOnly,
+  }, tool(async () => {
+    const r = await goodFirstFiles();
+    return { files: r.files.slice(0, 15).map((f) => ({ path: f.path, score: f.score, why: f.reasons, watch: f.cautions })), todos: r.todos.slice(0, 40).map((t) => `${t.tag} ${t.file}:${t.line} ${t.text}`) };
+  }));
+
+  server.registerTool("docs_drift", {
+    title: "Docs drift",
+    description: "Docs that mention npm scripts, make targets, env vars, files or API routes that no longer exist, and variables the code reads that no doc mentions.",
+    inputSchema: {}, annotations: readOnly,
+  }, tool(async () => {
+    const r = await docsDrift();
+    return { docsChecked: r.docs, drift: r.drift.map((d) => `${d.doc}:${d.line} ${d.kind} "${d.mention}": ${d.detail}`), undocumentedVars: r.undocumentedVars.map((v) => v.name) };
+  }));
+
   server.registerTool("refresh_index", {
     title: "Refresh index",
     description: "Re-scan the repository after files were added or removed, so other tools see the change.",
@@ -262,7 +321,8 @@ export function createServer() {
 
 export const TOOL_NAMES = [
   "project_brief", "repo_overview", "list_files", "read_file", "search_code", "file_dependencies", "blast_radius", "api_routes", "setup_guide",
-  "env_vars", "hotspots", "co_changes", "code_owners", "dead_code", "architecture_diff", "secrets_scan", "dependency_vulnerabilities", "refresh_index",
+  "env_vars", "hotspots", "co_changes", "code_owners", "dead_code", "architecture_diff", "secrets_scan", "dependency_vulnerabilities",
+  "find_symbol", "architecture", "data_model", "codebase_tour", "good_first_files", "docs_drift", "refresh_index",
 ];
 
 if (process.env.REPOMIND_MCP_NO_START !== "1") {

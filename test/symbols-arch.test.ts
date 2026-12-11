@@ -15,6 +15,7 @@ let dir = "";
 const files: Record<string, string> = {
   "web/App.tsx": `export default function App() {}\nfunction helper() {}\nexport const Button = (p: Props) => null;\nexport interface Props { a: 1 }\nexport type Id = string;\nexport enum Color { Red }\nexport const MAX_SIZE = 10;\n// function commentedOut() {}`,
   "web/api.ts": `export async function fetchUser(id: string) {}\nexport class Client {}`,
+  "web/legacy.js": `exports.sum = (a, b) => a + b;\nmodule.exports.load = async function () {};\nexports.VERSION = "1";`,
   "py/app.py": `MAX = 3\nclass Shop:\n    def buy(self):\n        pass\ndef _private():\n    pass\nasync def main():\n    pass`,
   "go/main.go": `package main\ntype Server struct{}\ntype Handler interface{}\nfunc (s *Server) Start() {}\nfunc helper() {}`,
   "rs/src/lib.rs": `pub struct Player;\nenum State { A }\npub trait Source {}\nimpl Player {\n    pub fn play(&self) {}\n}\npub async fn load() {}\nconst LIMIT: u32 = 3;`,
@@ -45,6 +46,9 @@ test("JS/TS: components, functions, types, enums, constants; comments ignored", 
   assert.equal(find(symbols, "fetchUser").kind, "function");
   assert.equal(find(symbols, "Client").kind, "class");
   assert.ok(!find(symbols, "commentedOut"));
+  assert.equal(find(symbols, "sum").kind, "function", "CommonJS exports.x = arrow");
+  assert.equal(find(symbols, "load").exported, true);
+  assert.ok(!find(symbols, "VERSION"), "a plain value export isn't a function");
 });
 
 test("Python, Go, Rust and Kotlin", async () => {

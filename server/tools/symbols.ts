@@ -18,6 +18,8 @@ const RULES: Record<string, Rule[]> = {
     [/^\s*(export\s+)?(?:declare\s+)?(?:const\s+)?enum\s+([A-Za-z_$][\w$]*)/, (m) => ({ name: m[2], kind: "enum", exported: Boolean(m[1]) })],
     [/^\s*(export\s+)?const\s+([A-Za-z_$][\w$]*)\s*(?::[^=]+)?=\s*(?:async\s*)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*(?::\s*[^=]+)?=>/, (m, f) => ({ name: m[2], kind: up(m[2]) && /\.[jt]sx$/.test(f) ? "component" : "function", exported: Boolean(m[1]) })],
     [/^\s*export\s+const\s+([A-Z][A-Z0-9_]+)\s*=/, (m) => ({ name: m[1], kind: "constant", exported: true })],
+    // CommonJS: exports.total = (xs) => …  /  module.exports.load = async function () {}
+    [/^\s*(?:module\.)?exports\.([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:function\b|\([^)]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>)/, (m) => ({ name: m[1], kind: "function", exported: true })],
   ],
   py: [
     [/^(\s*)(?:async\s+)?def\s+([A-Za-z_]\w*)/, (m) => ({ name: m[2], kind: m[1].length ? "method" : "function", exported: !m[2].startsWith("_") })],

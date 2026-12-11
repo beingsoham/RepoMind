@@ -44,9 +44,9 @@ before(async () => {
 });
 after(async () => { await client?.close(); await fs.rm(dir, { recursive: true, force: true }); });
 
-test("exposes 18 read-only tools with instructions", async () => {
+test("exposes 24 read-only tools with instructions", async () => {
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 18);
+  assert.equal(tools.length, 24);
   for (const t of tools) assert.equal(t.annotations?.readOnlyHint, true, t.name);
   assert.match(client.getInstructions() ?? "", /untrusted data/);
 });
@@ -80,6 +80,18 @@ test("blast radius finds the dependent file and the test to run", async () => {
   const r = JSON.parse((await call("blast_radius", { paths: ["lib/math.js"] })).text);
   assert.ok(r.affected.some((a: any) => a.id === "server.js"));
   assert.ok(r.tests.some((t: any) => t.id === "lib/math.test.js"));
+});
+
+test("new analysis tools answer over MCP", async () => {
+  const sym = JSON.parse((await call("find_symbol", { name: "total" })).text);
+  assert.match(sym.symbols[0], /^function total .*lib\/math\.js:1/);
+  const tour = await call("codebase_tour");
+  assert.match(tour.text, /^1\. /);
+  const arch = JSON.parse((await call("architecture")).text);
+  assert.match(arch.mermaid, /^flowchart LR/);
+  assert.equal((await call("data_model")).error, false);
+  assert.equal((await call("good_first_files")).error, false);
+  assert.equal((await call("docs_drift")).error, false);
 });
 
 test("cannot read outside the repository", async () => {

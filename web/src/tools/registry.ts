@@ -108,7 +108,7 @@ export const tools: Tool[] = [
   { id: "html-report", name: "HTML Report", category: "export", icon: FileCode2, status: "ready", featured: true,
     description: "The whole analysis as one shareable, offline HTML file. No scripts, safe to send.", keywords: "share report" },
   { id: "mcp-server", name: "MCP Server", category: "export", icon: Plug, status: "ready", featured: true,
-    description: "Give Claude Code, Cursor or VS Code 18 read-only RepoMind tools for this repo.", keywords: "model context protocol agent" },
+    description: "Give Claude Code, Cursor or VS Code 24 read-only RepoMind tools for this repo.", keywords: "model context protocol agent" },
 ];
 
 export const toolById = (id: string) => tools.find((t) => t.id === id);
