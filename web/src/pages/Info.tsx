@@ -1,7 +1,7 @@
 // About, Contact, Privacy and Settings pages (the footer links, like jellykit's).
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
-import { AtSign, Briefcase, Camera, Code2, Coffee, Keyboard, Mail, Monitor, Moon, ShieldCheck, Sparkles, Sun, Trash2, Zap } from "lucide-react";
+import { Briefcase, Bug, Camera, Code2, Fuel, Keyboard, Lightbulb, Mail, MessageCircle, Monitor, Moon, ShieldCheck, Sparkles, Sun, Trash2, Zap } from "lucide-react";
 import { Layout } from "../components/Layout";
 import { Panel } from "../components/ui";
 import { api, useApi } from "../lib/api";
@@ -51,35 +51,47 @@ export function About() {
 }
 
 export function Contact() {
-  const links = [
-    { show: SITE.email, href: `mailto:${SITE.email}`, icon: Mail, label: "Email", value: SITE.email },
-    { show: SITE.linkedin, href: SITE.linkedin, icon: Briefcase, label: "LinkedIn", value: SITE.linkedin.replace(/^https?:\/\/(www\.)?/, "") },
-    { show: SITE.instagram, href: SITE.instagram, icon: Camera, label: "Instagram", value: SITE.instagram.replace(/^https?:\/\/(www\.)?instagram\.com\//, "@").replace(/\/$/, "") },
-    { show: SITE.github, href: SITE.github, icon: Code2, label: "GitHub", value: SITE.github.replace(/^https?:\/\/(www\.)?/, "") },
-    { show: SITE.support, href: SITE.support, icon: Coffee, label: "Support", value: "Buy me a coffee" },
+  const mail = (subject: string) => `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}`;
+  const socials = [
+    { show: SITE.linkedin, href: SITE.linkedin, icon: Briefcase, label: "LinkedIn" },
+    { show: SITE.instagram, href: SITE.instagram, icon: Camera, label: SITE.instagram.replace(/^https?:\/\/(www\.)?instagram\.com\//, "@").replace(/\/$/, "") + " on Instagram" },
+    { show: SITE.github, href: SITE.github, icon: Code2, label: SITE.github.replace(/^https?:\/\/(www\.)?github\.com\//, "@") + " on GitHub" },
   ].filter((l) => l.show);
+  const cards = [
+    { icon: Bug, title: "Report a bug", text: "Which tool, what you did and what you saw instead. Don't send private code or .env files: describe them, or share a small public example.", subject: "RepoMind bug: " },
+    { icon: Lightbulb, title: "Request a tool", text: "Is there something you still open another site for? Tell me the job, and I'll see if RepoMind can do it from the code and git history.", subject: "RepoMind tool idea: " },
+    { icon: MessageCircle, title: "Say hi", text: "Feedback, ideas, or a note that RepoMind saved you an afternoon. All welcome.", subject: "Hi from a RepoMind user" },
+  ];
+  const btn = "inline-flex h-14 items-center gap-3 rounded-lg px-6 text-[15px] font-bold shadow-sm transition hover:-translate-y-0.5";
   return (
-    <Page title="Contact" crumb="Contact" lead={`Questions, ideas, bugs or a tool you'd like to see? ${SITE.author} reads everything.`}>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {links.map((l) => (
-          <a key={l.label} href={l.href} target={l.href.startsWith("mailto:") ? undefined : "_blank"} rel="noreferrer noopener"
-            className="group flex items-center gap-3 rounded-xl border border-line bg-panel p-4 hover:border-faint">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-raised text-accent"><l.icon size={18} /></span>
-            <span className="min-w-0">
-              <span className="block text-sm font-semibold">{l.label}</span>
-              <span className="block truncate text-xs text-dim group-hover:text-ink">{l.value}</span>
-            </span>
-          </a>
-        ))}
+    <Layout crumbs="Contact">
+      <div className="mx-auto max-w-5xl px-6 py-10">
+        <h1 className="text-6xl font-black tracking-[-0.06em]">Contact</h1>
+        <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-dim">
+          RepoMind is built by {SITE.author} (<Link to="/about" className="font-semibold text-ink underline underline-offset-2">about RepoMind</Link>). The fastest way to reach me is by email{socials.length ? " or on the links below" : ""}.
+        </p>
+        <hr className="my-8 border-line" />
+        <div className="flex flex-wrap gap-4">
+          <a href={`mailto:${SITE.email}`} className={`${btn} bg-c-amber text-[#16140f]`}><Mail size={20} /> {SITE.email}</a>
+          {socials.map((l) => (
+            <a key={l.href} href={l.href} target="_blank" rel="noreferrer noopener" className={`${btn} bg-ink text-bg`}><l.icon size={20} /> {l.label}</a>
+          ))}
+        </div>
+        <div className="mt-10 grid gap-5 md:grid-cols-3">
+          {cards.map((c) => (
+            <div key={c.title} className="flex flex-col rounded-2xl border border-line bg-panel p-6 shadow-[0_8px_30px_rgba(0,0,0,.18)]">
+              <c.icon size={24} strokeWidth={2.2} />
+              <h2 className="mt-4 text-lg font-extrabold uppercase tracking-tight">{c.title}</h2>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-dim">{c.text}</p>
+              <a href={mail(c.subject)} className="mt-5 self-start text-sm font-bold underline underline-offset-4 hover:text-accent">Email me →</a>
+            </div>
+          ))}
+        </div>
+        <p className="mt-10 text-sm text-dim">
+          RepoMind is free.{SITE.support && <> If it helps you, you can <a href={SITE.support} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 font-bold text-ink underline underline-offset-2"><Fuel size={14} /> {SITE.supportLabel.toLowerCase()}</a>.</>} Read how your code is handled in the <Link to="/privacy" className="font-bold text-ink underline underline-offset-2">Privacy page</Link>.
+        </p>
       </div>
-      <Panel title={<span className="flex items-center gap-1.5"><AtSign size={14} /> Reporting a bug</span>}>
-        <ul className="list-disc space-y-1 p-5 pl-9 text-sm text-dim">
-          <li>Which tool, and what you expected vs. what you saw.</li>
-          <li>The repository, if it's public. For private code, a small example that shows the problem.</li>
-          <li>Never send secrets, .env files or private code by email.</li>
-        </ul>
-      </Panel>
-    </Page>
+    </Layout>
   );
 }
 

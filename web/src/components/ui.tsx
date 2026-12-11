@@ -3,12 +3,16 @@ import { Check, Copy, Loader2, TriangleAlert } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export function IconTile({ icon: Icon, color, size = 32 }: { icon: LucideIcon; color: string; size?: number }) {
+  // Solid colour tile with a dark glyph, with a light top edge and a dark bottom edge so it reads as a raised button.
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center rounded-lg"
-      style={{ width: size, height: size, background: `color-mix(in oklab, ${color} 22%, transparent)`, color }}
+      className="inline-flex shrink-0 items-center justify-center"
+      style={{
+        width: size, height: size, borderRadius: Math.round(size * 0.28), background: color, color: "#141519",
+        boxShadow: "inset 0 1px 0 rgb(255 255 255 / .45), inset 0 -1.5px 0 rgb(0 0 0 / .22), 0 1px 2px rgb(0 0 0 / .25)",
+      }}
     >
-      <Icon size={size * 0.55} strokeWidth={2} />
+      <Icon size={Math.round(size * 0.58)} strokeWidth={2.3} />
     </span>
   );
 }

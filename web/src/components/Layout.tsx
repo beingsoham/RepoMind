@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router";
-import { ChevronDown, ChevronRight, Clock, Coffee, FolderGit2, Home, LayoutGrid, PanelLeft, Search, Star } from "lucide-react";
+import { ChevronDown, ChevronRight, Clock, FolderGit2, Fuel, Home, LayoutGrid, PanelLeft, Search, Star } from "lucide-react";
 import { SITE } from "../site";
 import { categories, toolsIn, toolById } from "../tools/registry";
 import { useRepo } from "../lib/repo";
@@ -67,7 +67,7 @@ function Sidebar({ onSearch, collapsed }: { onSearch: () => void; collapsed: boo
                   <Link to={`/${c.id}`} className="flex flex-1 items-center gap-2.5 px-3 py-1.5 text-sm font-medium">
                     <IconTile icon={c.icon} color={c.color} size={20} /> {c.name}
                   </Link>
-                  <span className="font-mono text-[11px] text-faint">{list.length}</span>
+                  <span className="font-mono text-[11px] font-bold text-dim">{list.length}</span>
                   <button
                     className="px-2 py-1.5 text-faint hover:text-ink"
                     onClick={() => setOpen(isOpen ? null : c.id)}
@@ -96,23 +96,24 @@ function Sidebar({ onSearch, collapsed }: { onSearch: () => void; collapsed: boo
           })}
         </div>
       </nav>
-      <div className="space-y-2 border-t border-line px-4 py-3 text-xs">
-        {SITE.support && (
-          <a href={SITE.support} target="_blank" rel="noreferrer noopener" className="flex items-center justify-center gap-1.5 rounded-lg bg-c-amber px-3 py-2 font-semibold text-accent-ink">
-            <Coffee size={14} /> Support RepoMind
-          </a>
+      <div className="space-y-2 border-t border-line px-3 py-3 text-xs">
+        {SITE.support ? (
+          <a href={SITE.support} target="_blank" rel="noreferrer noopener" className={supportCls}><Fuel size={17} strokeWidth={2.3} /> {SITE.supportLabel}</a>
+        ) : (
+          <Link to="/contact" className={supportCls}><Fuel size={17} strokeWidth={2.3} /> {SITE.supportLabel}</Link>
         )}
-        <div className="flex flex-wrap gap-x-3 gap-y-1 text-dim">
-          <Link to="/about" className="hover:text-ink">About</Link>
-          <Link to="/contact" className="hover:text-ink">Contact</Link>
-          <Link to="/privacy" className="hover:text-ink">Privacy</Link>
-          <Link to="/settings" className="hover:text-ink">Settings</Link>
+        <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 pt-1 text-xs font-medium text-dim">
+          {[["/about", "About"], ["/contact", "Contact"], ["/privacy", "Privacy"], ["/settings", "Settings"]].map(([to, label]) => (
+            <NavLink key={to} to={to} className={({ isActive }) => isActive ? "text-ink underline underline-offset-4" : "hover:text-ink"}>{label}</NavLink>
+          ))}
         </div>
-        <div className="text-faint">{mode === "hosted" ? "Public repos · no account · no cloud AI" : "100% local · no account · no cloud AI"}</div>
+        <div className="text-center text-faint">{mode === "hosted" ? "Public repos · no account · no cloud AI" : "100% local · no account · no cloud AI"}</div>
       </div>
     </aside>
   );
 }
+
+const supportCls = "flex items-center gap-2.5 rounded-lg bg-c-amber px-4 py-2.5 text-[15px] font-bold text-[#16140f] shadow-[inset_0_1px_0_rgb(255_255_255/.4)] transition hover:brightness-105";
 
 function Topbar({ crumbs, onToggleSidebar }: { crumbs: ReactNode; onToggleSidebar: () => void }) {
   const { repo, mode } = useRepo();

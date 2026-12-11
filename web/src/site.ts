@@ -12,6 +12,8 @@ export const SITE = {
   github: "https://github.com/beingsoham",
   // Public link to the source code, once the repository is made public.
   sourceCode: "",
-  // Optional support link (Buy Me a Coffee, GitHub Sponsors, Ko-fi…), like jellykit's "Buy me a coffee".
+  // Optional support link (GitHub Sponsors, Buy Me a Coffee, Ko-fi, UPI page…). Until it's set, the sidebar button opens Contact.
   support: "",
+  // Two-word label for the sidebar support button.
+  supportLabel: "Fuel RepoMind",
 };
