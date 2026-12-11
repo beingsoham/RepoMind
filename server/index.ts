@@ -12,6 +12,7 @@ import { dependencyGraph, dependentsOf } from "./tools/graph.ts";
 import { blastRadius, changedFiles } from "./tools/blast.ts";
 import { hotspots } from "./tools/hotspots.ts";
 import { coChange, coChangeFor } from "./tools/cochange.ts";
+import { ownership, blameFile } from "./tools/ownership.ts";
 import { WINDOWS, type Window } from "./tools/gitlog.ts";
 import { localOnly, requireJson, securityHeaders } from "./security.ts";
 
@@ -91,6 +92,9 @@ const windowParam = (req: Request): Window => {
 app.get("/api/tools/hotspots", wrap(async (req) => hotspots(windowParam(req))));
 app.get("/api/tools/cochange", wrap(async (req) => coChange(windowParam(req))));
 app.get("/api/tools/cochange/file", wrap(async (req) => coChangeFor(String(req.query.path ?? ""), windowParam(req))));
+
+app.get("/api/tools/ownership", wrap(async () => ownership()));
+app.get("/api/tools/ownership/blame", wrap(async (req) => blameFile(String(req.query.path ?? ""))));
 
 app.use("/api", (_req, res) => res.status(404).json({ error: "Unknown API route." }));
 
