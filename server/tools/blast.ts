@@ -3,6 +3,7 @@
 import path from "node:path";
 import { getRepo, readText, run } from "../repo.ts";
 import { dependencyGraph, dependentsOf, type Graph } from "./graph.ts";
+import { coChangeFor } from "./cochange.ts";
 
 const TEST_FILE = [
   /(^|\/)(__tests__|__test__|tests?|spec|e2e)\//,
@@ -24,7 +25,11 @@ export interface BlastResult {
   risk: Risk;
   reasons: string[];
   testCommand: string | null;
+  /** Files that historically change with these ones but aren't reached through imports. */
+  coChanged: { id: string; with: string; confidence: number; shared: number }[];
 }
+
+const CO_CHANGE_MIN_CONFIDENCE = 50;
 
 /** Test files that cover `file` by convention, even without an import edge (e.g. Go same-package tests). */
 function conventionTests(file: string, allFiles: string[]): string[] {
@@ -102,6 +107,7 @@ export async function blastRadius(files: string[]): Promise<BlastResult> {
   let risk: Risk = "low";
   if (affected.length >= 10) { risk = "high"; reasons.push(`${affected.length} files depend on this change`); }
   else if (affected.length >= 3) { risk = "medium"; reasons.push(`${affected.length} files depend on this change`); }
+  else if (known.length === 0) reasons.push("imports can't be traced for this file type");
   else reasons.push(affected.length ? `only ${affected.length} file${affected.length > 1 ? "s" : ""} depend${affected.length > 1 ? "" : "s"} on it` : "nothing else imports it");
   if (!covered) {
     reasons.push("no tests cover it");
@@ -113,11 +119,30 @@ export async function blastRadius(files: string[]): Promise<BlastResult> {
   }
   const cycle = graph.cycles.find((c) => known.some((f) => c.includes(f)));
   if (cycle) reasons.push(`part of an import cycle of ${cycle.length} files`);
-  if (direct === 0 && affected.length === 0 && known.length === 0 && notInGraph.length) reasons.push("not a source file the graph understands");
+
+  const coChanged: BlastResult["coChanged"] = [];
+  if (repo.isGit) {
+    const listed = new Set([...files, ...affected.map((a) => a.id)]);
+    const best = new Map<string, BlastResult["coChanged"][number]>();
+    for (const f of files.slice(0, 50)) {
+      const { partners } = await coChangeFor(f, "1y").catch(() => ({ partners: [] as Awaited<ReturnType<typeof coChangeFor>>["partners"] }));
+      for (const p of partners) {
+        if (listed.has(p.id) || p.confidence < CO_CHANGE_MIN_CONFIDENCE) continue;
+        const prev = best.get(p.id);
+        if (!prev || p.confidence > prev.confidence) best.set(p.id, { id: p.id, with: f, confidence: p.confidence, shared: p.shared });
+      }
+    }
+    coChanged.push(...[...best.values()].sort((a, b) => b.confidence - a.confidence).slice(0, 20));
+    if (coChanged.length) {
+      reasons.push(`${coChanged.length} other file${coChanged.length > 1 ? "s" : ""} usually change${coChanged.length > 1 ? "" : "s"} with it`);
+      if (risk === "low") risk = "medium";
+    }
+  }
 
   return {
     files,
     notInGraph,
+    coChanged,
     affected,
     tests: [...tests.entries()].map(([id, reason]) => ({ id, reason })).sort((a, b) => a.id.localeCompare(b.id)),
     inlineTests,

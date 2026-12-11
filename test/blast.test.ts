@@ -66,6 +66,22 @@ test("Go: package tests cover files by convention", async () => {
   assert.equal(r.testCommand, "go test ./pkg/calc");
 });
 
+test("co-change partners outside the import graph are listed", async () => {
+  // core.ts and leaf.ts were committed together once (the initial commit): below the 50% / minShared bar
+  const before = await blastRadius(["src/leaf.ts"]);
+  assert.deepEqual(before.coChanged, []);
+  // Now change leaf.ts together with core.ts twice more: they become coupled without importing each other
+  for (const v of [3, 4]) {
+    await fs.writeFile(path.join(dir, "src/leaf.ts"), `export const leaf = ${v};`);
+    await fs.writeFile(path.join(dir, "src/core.ts"), `export const core = ${v};`);
+    git("commit", "-qam", `pair ${v}`);
+  }
+  await openRepo(dir); // reopen so history is re-read
+  const r = await blastRadius(["src/leaf.ts"]);
+  assert.equal(r.coChanged[0]?.id, "src/core.ts");
+  assert.ok(r.reasons.some((x) => /usually changes? with it/.test(x)));
+});
+
 test("uncommitted changes mode lists modified files", async () => {
   await fs.writeFile(path.join(dir, "src/leaf.ts"), "export const leaf = 2;");
   assert.deepEqual(await changedFiles(), ["src/leaf.ts"]);
