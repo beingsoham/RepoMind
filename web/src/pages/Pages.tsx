@@ -25,6 +25,8 @@ import { VulnDeps } from "../tools/VulnDeps";
 import { McpServer } from "../tools/McpServer";
 import { ContextPack } from "../tools/ContextPack";
 import { DocsGenerator } from "../tools/DocsGenerator";
+import { ArchitectureDiagram } from "../tools/ArchitectureDiagram";
+import { SymbolExplorer } from "../tools/SymbolExplorer";
 
 const IMPLEMENTATIONS: Record<string, ComponentType> = {
   overview: Overview,
@@ -45,6 +47,8 @@ const IMPLEMENTATIONS: Record<string, ComponentType> = {
   "mcp-server": McpServer,
   "context-pack": ContextPack,
   "docs-generator": DocsGenerator,
+  "architecture-diagram": ArchitectureDiagram,
+  symbols: SymbolExplorer,
 };
 
 export function CategoryPage() {

@@ -61,14 +61,14 @@ export const tools: Tool[] = [
   // Search
   { id: "code-search", name: "Code Search", category: "search", icon: Search, status: "ready", featured: true,
     description: "Instant full-text and regex search, powered by ripgrep.", keywords: "grep find text regex" },
-  { id: "symbols", name: "Symbol Explorer", category: "search", icon: Braces, status: "soon",
-    description: "Every function, class and type, parsed with Tree-sitter.", keywords: "functions classes definitions" },
+  { id: "symbols", name: "Symbol Explorer", category: "search", icon: Braces, status: "ready",
+    description: "Every function, class, type and constant, with a jump to its definition.", keywords: "functions classes definitions" },
 
   // Architecture
   { id: "dependency-graph", name: "Dependency Graph", category: "architecture", icon: Network, status: "ready", featured: true,
     description: "Who imports whom, cycles, hub files and what breaks when a file changes.", keywords: "imports modules cycles" },
-  { id: "architecture-diagram", name: "Architecture Diagram", category: "architecture", icon: Boxes, status: "soon",
-    description: "Layered diagram from folders, imports and routes, exported as Mermaid.", keywords: "mermaid layers components" },
+  { id: "architecture-diagram", name: "Architecture Diagram", category: "architecture", icon: Boxes, status: "ready", featured: true,
+    description: "Interactive diagram of how folders depend on each other. Export as Mermaid.", keywords: "mermaid layers components" },
   { id: "routes", name: "API Routes", category: "architecture", icon: Route, status: "ready", featured: true,
     description: "Every HTTP endpoint with method, path and handler, across 15+ frameworks.", keywords: "endpoints express fastapi rest" },
 
