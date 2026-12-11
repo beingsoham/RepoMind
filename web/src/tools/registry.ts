@@ -47,10 +47,10 @@ export const tools: Tool[] = [
     description: "Languages, lines of code, tech stack and largest files, with evidence.", keywords: "stats stack languages summary" },
   { id: "file-explorer", name: "File Explorer", category: "understand", icon: FolderTree, status: "ready", featured: true,
     description: "Browse the tree and read any file with line numbers.", keywords: "tree browse files viewer" },
-  { id: "tour", name: "Codebase Tour", category: "understand", icon: Waypoints, status: "soon",
-    description: "Auto-generated reading order from entry point to data layer. Exports to CodeTour.", keywords: "onboarding reading order" },
-  { id: "data-model", name: "Data Model", category: "understand", icon: Database, status: "soon",
-    description: "ER diagram from Prisma, SQL, Mongoose and SQLAlchemy models.", keywords: "er diagram schema tables" },
+  { id: "tour", name: "Codebase Tour", category: "understand", icon: Waypoints, status: "ready", featured: true,
+    description: "A reading order for your first hour: entry points, core files, API, data. Exports to VS Code CodeTour.", keywords: "onboarding reading order" },
+  { id: "data-model", name: "Data Model", category: "understand", icon: Database, status: "ready",
+    description: "Tables, models and relations from Prisma, SQL, Django, SQLAlchemy, Mongoose, TypeORM and Drizzle.", keywords: "er diagram schema tables" },
 
   // Run & Setup
   { id: "setup-doctor", name: "Setup Doctor", category: "run", icon: Stethoscope, status: "ready", featured: true,

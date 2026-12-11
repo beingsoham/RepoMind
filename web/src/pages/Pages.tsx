@@ -27,6 +27,8 @@ import { ContextPack } from "../tools/ContextPack";
 import { DocsGenerator } from "../tools/DocsGenerator";
 import { ArchitectureDiagram } from "../tools/ArchitectureDiagram";
 import { SymbolExplorer } from "../tools/SymbolExplorer";
+import { DataModel } from "../tools/DataModel";
+import { CodebaseTour } from "../tools/CodebaseTour";
 
 const IMPLEMENTATIONS: Record<string, ComponentType> = {
   overview: Overview,
@@ -49,6 +51,8 @@ const IMPLEMENTATIONS: Record<string, ComponentType> = {
   "docs-generator": DocsGenerator,
   "architecture-diagram": ArchitectureDiagram,
   symbols: SymbolExplorer,
+  "data-model": DataModel,
+  tour: CodebaseTour,
 };
 
 export function CategoryPage() {
