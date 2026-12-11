@@ -20,6 +20,7 @@ import { scanSecrets } from "./tools/secrets.ts";
 import { scanVulns, vulnStatus, type VulnMode } from "./tools/vulns.ts";
 import { mcpConfig, mcpSelfTest } from "./tools/mcpinfo.ts";
 import { buildContextPack, type PackMode, type PackFormat } from "./tools/contextpack.ts";
+import { generateDocs } from "./tools/docsgen.ts";
 import { WINDOWS, type Window } from "./tools/gitlog.ts";
 import { localOnly, requireJson, securityHeaders } from "./security.ts";
 
@@ -137,6 +138,8 @@ app.post("/api/tools/contextpack", wrap(async (req) => {
   if (mode === "focus" && !focus.length) throw new HttpError(400, "Pick at least one file to focus on.");
   return buildContextPack({ mode, format, focus, budget: Number(b.budget) || 32_000, includeTests: Boolean(b.includeTests) });
 }));
+
+app.get("/api/tools/docs", wrap(async () => generateDocs()));
 
 app.use("/api", (_req, res) => res.status(404).json({ error: "Unknown API route." }));
 
