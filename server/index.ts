@@ -9,6 +9,7 @@ import { envMap } from "./tools/env.ts";
 import { setupDoctor } from "./tools/setup.ts";
 import { search } from "./tools/search.ts";
 import { dependencyGraph, dependentsOf } from "./tools/graph.ts";
+import { blastRadius, changedFiles } from "./tools/blast.ts";
 import { localOnly, requireJson, securityHeaders } from "./security.ts";
 
 const PORT = Number(process.env.REPOMIND_PORT ?? 4317);
@@ -65,6 +66,18 @@ app.get("/api/tools/graph/file", wrap(async (req) => {
     dependents: dependentsOf(g, file),
     inCycle: g.cycles.find((c) => c.includes(file)) ?? null,
   };
+}));
+
+app.get("/api/tools/blast", wrap(async (req) => {
+  const raw = req.query.path;
+  const files = (Array.isArray(raw) ? raw : raw ? [raw] : []).map(String).filter(Boolean);
+  if (!files.length) throw new HttpError(400, "Pick at least one file.");
+  if (files.length > 200) throw new HttpError(400, "Too many files (max 200).");
+  return blastRadius(files);
+}));
+app.get("/api/tools/blast/changes", wrap(async () => {
+  const files = await changedFiles();
+  return { files, result: files.length ? await blastRadius(files.slice(0, 200)) : null };
 }));
 
 app.use("/api", (_req, res) => res.status(404).json({ error: "Unknown API route." }));
