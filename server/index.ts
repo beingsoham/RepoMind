@@ -18,6 +18,7 @@ import { archDiff, refs, WORKTREE } from "./tools/archdiff.ts";
 import { apiRoutes } from "./tools/routes.ts";
 import { scanSecrets } from "./tools/secrets.ts";
 import { scanVulns, vulnStatus, type VulnMode } from "./tools/vulns.ts";
+import { mcpConfig, mcpSelfTest } from "./tools/mcpinfo.ts";
 import { WINDOWS, type Window } from "./tools/gitlog.ts";
 import { localOnly, requireJson, securityHeaders } from "./security.ts";
 
@@ -121,6 +122,9 @@ app.post("/api/tools/vulns/scan", wrap(async (req) => {
   if (!["offline", "download", "online"].includes(mode)) throw new HttpError(400, "mode must be offline, download or online.");
   return scanVulns(mode);
 }));
+
+app.get("/api/tools/mcp/config", wrap(async () => mcpConfig()));
+app.post("/api/tools/mcp/selftest", wrap(async () => mcpSelfTest()));
 
 app.use("/api", (_req, res) => res.status(404).json({ error: "Unknown API route." }));
 

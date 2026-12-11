@@ -22,6 +22,7 @@ import { ArchDiff } from "../tools/ArchDiff";
 import { ApiRoutes } from "../tools/ApiRoutes";
 import { SecretsScan } from "../tools/SecretsScan";
 import { VulnDeps } from "../tools/VulnDeps";
+import { McpServer } from "../tools/McpServer";
 
 const IMPLEMENTATIONS: Record<string, ComponentType> = {
   overview: Overview,
@@ -39,6 +40,7 @@ const IMPLEMENTATIONS: Record<string, ComponentType> = {
   routes: ApiRoutes,
   secrets: SecretsScan,
   vulns: VulnDeps,
+  "mcp-server": McpServer,
 };
 
 export function CategoryPage() {

@@ -107,8 +107,8 @@ export const tools: Tool[] = [
     description: "README, ARCHITECTURE and SETUP Markdown from detected facts.", keywords: "markdown documentation" },
   { id: "html-report", name: "HTML Report", category: "export", icon: FileCode2, status: "soon",
     description: "The whole repo map as one shareable offline HTML file.", keywords: "share report" },
-  { id: "mcp-server", name: "MCP Server", category: "export", icon: Plug, status: "soon",
-    description: "Let any AI agent query this repo through RepoMind.", keywords: "model context protocol agent" },
+  { id: "mcp-server", name: "MCP Server", category: "export", icon: Plug, status: "ready", featured: true,
+    description: "Give Claude Code, Cursor or VS Code 17 read-only RepoMind tools for this repo.", keywords: "model context protocol agent" },
 ];
 
 export const toolById = (id: string) => tools.find((t) => t.id === id);
