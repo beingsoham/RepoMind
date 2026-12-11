@@ -1,7 +1,7 @@
 // About, Contact, Privacy and Settings pages (the footer links, like jellykit's).
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
-import { Briefcase, Bug, Camera, Code2, Fuel, Keyboard, Lightbulb, Mail, MessageCircle, Monitor, Moon, ShieldCheck, Sparkles, Sun, Trash2, Zap } from "lucide-react";
+import { Briefcase, Bug, Camera, Code2, Coffee, Keyboard, Lightbulb, Mail, MessageCircle, Monitor, Moon, ShieldCheck, Sparkles, Sun, Trash2, Zap } from "lucide-react";
 import { Layout } from "../components/Layout";
 import { Panel } from "../components/ui";
 import { api, useApi } from "../lib/api";
@@ -88,7 +88,7 @@ export function Contact() {
           ))}
         </div>
         <p className="mt-10 text-sm text-dim">
-          RepoMind is free.{SITE.support && <> If it helps you, you can <a href={SITE.support} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 font-bold text-ink underline underline-offset-2"><Fuel size={14} /> {SITE.supportLabel.toLowerCase()}</a>.</>} Read how your code is handled in the <Link to="/privacy" className="font-bold text-ink underline underline-offset-2">Privacy page</Link>.
+          RepoMind is free.{SITE.support && <> If it helps you, you can <a href={SITE.support} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 font-bold text-ink underline underline-offset-2"><Coffee size={14} /> {SITE.supportLabel.toLowerCase()}</a>.</>} Read how your code is handled in the <Link to="/privacy" className="font-bold text-ink underline underline-offset-2">Privacy page</Link>.
         </p>
       </div>
     </Layout>

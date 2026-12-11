@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router";
-import { ChevronDown, ChevronRight, Clock, FolderGit2, Fuel, Home, LayoutGrid, PanelLeft, Search, Star } from "lucide-react";
+import { ChevronDown, ChevronRight, Clock, Coffee, FolderGit2, Home, LayoutGrid, PanelLeft, Search, Star } from "lucide-react";
 import { SITE } from "../site";
 import { categories, toolsIn, toolById } from "../tools/registry";
 import { useRepo } from "../lib/repo";
@@ -98,9 +98,9 @@ function Sidebar({ onSearch, collapsed }: { onSearch: () => void; collapsed: boo
       </nav>
       <div className="space-y-2 border-t border-line px-3 py-3 text-xs">
         {SITE.support ? (
-          <a href={SITE.support} target="_blank" rel="noreferrer noopener" className={supportCls}><Fuel size={17} strokeWidth={2.3} /> {SITE.supportLabel}</a>
+          <a href={SITE.support} target="_blank" rel="noreferrer noopener" className={supportCls}><Coffee size={17} strokeWidth={2.3} /> {SITE.supportLabel}</a>
         ) : (
-          <Link to="/contact" className={supportCls}><Fuel size={17} strokeWidth={2.3} /> {SITE.supportLabel}</Link>
+          <Link to="/contact" className={supportCls}><Coffee size={17} strokeWidth={2.3} /> {SITE.supportLabel}</Link>
         )}
         <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 pt-1 text-xs font-medium text-dim">
           {[["/about", "About"], ["/contact", "Contact"], ["/privacy", "Privacy"], ["/settings", "Settings"]].map(([to, label]) => (

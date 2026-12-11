@@ -15,5 +15,5 @@ export const SITE = {
   // Optional support link (GitHub Sponsors, Buy Me a Coffee, Ko-fi, UPI page…). Until it's set, the sidebar button opens Contact.
   support: "",
   // Two-word label for the sidebar support button.
-  supportLabel: "Fuel RepoMind",
+  supportLabel: "Buy chai",
 };
