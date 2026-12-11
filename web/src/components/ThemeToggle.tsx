@@ -8,7 +8,7 @@ import { flushSync } from "react-dom";
 import { Moon, Sun } from "lucide-react";
 
 /** Set to false to remove the animation and keep a plain toggle. */
-export const THEME_ANIMATION = true;
+const THEME_ANIMATION = true;
 
 const DURATION = 850;
 

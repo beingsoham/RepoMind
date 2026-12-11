@@ -30,7 +30,7 @@ const PROVIDED = new Set([
   "MALLOC_ARENA_MAX", "RUST_LOG", "RUST_BACKTRACE", "GITHUB_ACTIONS", "GITHUB_TOKEN",
 ]);
 const PROVIDED_PREFIX = /^(CARGO_|XDG_|FLATPAK_|SNAP|WAYLAND_|DBUS_|npm_|GITHUB_|RUNNER_|VITE_USER_)/;
-export const isProvided = (name: string) => PROVIDED.has(name) || PROVIDED_PREFIX.test(name);
+const isProvided = (name: string) => PROVIDED.has(name) || PROVIDED_PREFIX.test(name);
 
 // Libraries/frameworks that load a .env file, so a .env step makes sense.
 const DOTENV_SIGNALS: [RegExp, RegExp][] = [
@@ -47,7 +47,7 @@ const EXAMPLE_FILE = /(^|\/)\.env(\.[\w-]+)?\.(example|sample|template|dist|defa
 export interface EnvUse { file: string; line: number }
 export interface EnvVar { name: string; uses: EnvUse[]; documented: boolean; provided: boolean }
 
-export function parseEnvFile(text: string) {
+function parseEnvFile(text: string) {
   const keys = new Map<string, string>();
   for (const line of text.split("\n")) {
     const m = line.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/);

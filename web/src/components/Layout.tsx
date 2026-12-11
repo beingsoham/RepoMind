@@ -8,7 +8,7 @@ import { LiquidGlassToggle } from "./Glass";
 import { ThemeToggle } from "./ThemeToggle";
 import { IconTile, Kbd } from "./ui";
 
-export function Logo() {
+function Logo() {
   return (
     <Link to="/" className="flex items-center gap-2.5 rounded-md" aria-label="RepoMind home">
       <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">

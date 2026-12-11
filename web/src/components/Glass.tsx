@@ -9,7 +9,7 @@ import { Sparkles } from "lucide-react";
 const KEY = "repomind:liquid-glass";
 const EVENT = "repomind:liquid-glass-change";
 
-export function useLiquidGlass() {
+function useLiquidGlass() {
   const [on, setOn] = useState(() => localStorage.getItem(KEY) === "on");
   useEffect(() => {
     const sync = () => setOn(localStorage.getItem(KEY) === "on");
@@ -113,7 +113,7 @@ export function GlassStage({ children, height, className = "", radius = 24 }: { 
 }
 
 /** Colorful shapes behind the glass. Glass over a flat color is invisible, so it needs something to refract. */
-export function GlassBackdrop({ showText = true }: { showText?: boolean }) {
+function GlassBackdrop({ showText = true }: { showText?: boolean }) {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[28px] border border-line">
       <div className="absolute -left-10 top-6 h-56 w-56 rounded-full bg-accent opacity-60 blur-2xl" />
