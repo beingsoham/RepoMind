@@ -39,7 +39,8 @@ function parseImports(src: string, lang: Lang): RawImport[] {
   const out: RawImport[] = [];
   const add = (spec: string, index: number) => out.push({ spec, line: lineAt(src, index) });
   if (lang === "js") {
-    for (const m of src.matchAll(/\b(?:import|export)\s+(?:type\s+)?(?:[\w*{}\s,$]+?\s+from\s+)?["']([^"'\n]+)["']/g)) add(m[1], m.index!);
+    // Static import/export statements start a line; this skips look-alikes inside strings and templates.
+    for (const m of src.matchAll(/^[ \t]*(?:import|export)\s+(?:type\s+)?(?:[\w*{}\s,$]+?\s+from\s+)?["']([^"'\n]+)["']/gm)) add(m[1], m.index!);
     for (const m of src.matchAll(/\b(?:require|import)\s*\(\s*["']([^"'\n]+)["']\s*\)/g)) add(m[1], m.index!);
   } else if (lang === "py") {
     for (const m of src.matchAll(/^[ \t]*from\s+(\.*[\w.]*)\s+import\s+([^\n#]+)/gm)) {

@@ -126,11 +126,11 @@ function parseExports(src: string): { exports: ExportDecl[]; starFrom: string[];
   const exports: ExportDecl[] = [];
   const starFrom: string[] = [];
   const reexports: { spec: string; names: string[] }[] = [];
-  for (const m of src.matchAll(/\bexport\s+(default\s+)?(?:declare\s+)?(?:async\s+)?(?:abstract\s+)?(function\*?|class|const|let|var|type|interface|enum|namespace)\s+([A-Za-z_$][\w$]*)/g)) {
+  for (const m of src.matchAll(/^[ \t]*export\s+(default\s+)?(?:declare\s+)?(?:async\s+)?(?:abstract\s+)?(function\*?|class|const|let|var|type|interface|enum|namespace)\s+([A-Za-z_$][\w$]*)/gm)) {
     exports.push({ name: m[1] ? "default" : m[3], line: lineAt(src, m.index!), kind: m[2] === "type" || m[2] === "interface" ? "type" : "value" });
   }
-  for (const m of src.matchAll(/\bexport\s+default\b(?!\s+(?:async\s+)?(?:function|class)\b)/g)) exports.push({ name: "default", line: lineAt(src, m.index!), kind: "value" });
-  for (const m of src.matchAll(/\bexport\s+(type\s+)?\{([^}]*)\}(?:\s*from\s*["']([^"']+)["'])?/g)) {
+  for (const m of src.matchAll(/^[ \t]*export\s+default\b(?!\s+(?:async\s+)?(?:function|class)\b)/gm)) exports.push({ name: "default", line: lineAt(src, m.index!), kind: "value" });
+  for (const m of src.matchAll(/^[ \t]*export\s+(type\s+)?\{([^}]*)\}(?:\s*from\s*["']([^"']+)["'])?/gm)) {
     const names = m[2].split(",").map((x) => x.trim()).filter(Boolean);
     for (const n of names) {
       const isType = Boolean(m[1]) || /^type\s+/.test(n);
@@ -138,14 +138,14 @@ function parseExports(src: string): { exports: ExportDecl[]; starFrom: string[];
     }
     if (m[3]) reexports.push({ spec: m[3], names: names.map((n) => n.replace(/^type\s+/, "").split(/\s+as\s+/)[0]) });
   }
-  for (const m of src.matchAll(/\bexport\s+\*\s+(?:as\s+[\w$]+\s+)?from\s*["']([^"']+)["']/g)) starFrom.push(m[1]);
+  for (const m of src.matchAll(/^[ \t]*export\s+\*\s+(?:as\s+[\w$]+\s+)?from\s*["']([^"']+)["']/gm)) starFrom.push(m[1]);
   return { exports, starFrom, reexports };
 }
 
 /** Names this file imports from each specifier; "*" means everything (namespace, dynamic, require). */
 function parseNamedImports(src: string): { spec: string; names: string[] }[] {
   const out: { spec: string; names: string[] }[] = [];
-  for (const m of src.matchAll(/\bimport\s+(?:type\s+)?([^;'"`]*?)\s*from\s*["']([^"']+)["']/g)) {
+  for (const m of src.matchAll(/^[ \t]*import\s+(?:type\s+)?([^;'"`]*?)\s*from\s*["']([^"']+)["']/gm)) {
     const clause = m[1].trim();
     const names: string[] = [];
     if (/\*\s+as\s+/.test(clause)) names.push("*");

@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import fs from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
+import { AsyncLocalStorage } from "node:async_hooks";
 
 const run = promisify(execFile);
 
@@ -43,7 +44,13 @@ export interface Repo {
 
 let current: Repo | null = null;
 
+// Lets an analysis run against another tree (e.g. a git snapshot) without touching the open repo.
+const override = new AsyncLocalStorage<Repo>();
+export const withRepo = <T>(repo: Repo, fn: () => Promise<T>): Promise<T> => override.run(repo, fn);
+
 export function getRepo(): Repo {
+  const o = override.getStore();
+  if (o) return o;
   if (!current) throw new HttpError(409, "No repository is open. Open one from the home page.");
   return current;
 }
@@ -223,3 +230,15 @@ export async function tryVersion(cmd: string, args: string[]): Promise<string | 
 }
 
 export { run };
+
+/** A read-only view of an extracted tree (no git, files listed from disk). */
+export async function snapshotRepo(root: string, name: string): Promise<Repo> {
+  const paths = (await listFiles(root, false)).slice(0, MAX_FILES).sort();
+  const files: FileEntry[] = [];
+  await Promise.all(paths.map(async (p) => {
+    const s = await fs.lstat(path.join(root, p)).catch(() => null);
+    if (s?.isFile()) files.push({ path: p, size: s.size });
+  }));
+  files.sort((a, b) => a.path.localeCompare(b.path));
+  return { root, name, isGit: false, files, openedAt: `snapshot:${root}`, truncated: paths.length >= MAX_FILES };
+}
