@@ -365,3 +365,22 @@ export function dependentsOf(graph: Graph, file: string) {
 }
 
 export const __test = { parseImports, stripComments, findCycles };
+
+// ---------- Shared resolver for other tools (Dead Code, …) ----------
+
+let resolverCache: { key: string; ctx: Ctx } | null = null;
+
+/** Resolve an import specifier written in `from` the same way the dependency graph does. */
+export async function importResolver() {
+  const repo = getRepo();
+  const key = `${repo.root}@${repo.openedAt}`;
+  if (resolverCache?.key !== key) resolverCache = { key, ctx: await buildContext(repo) };
+  const ctx = resolverCache.ctx;
+  return (from: string, spec: string): Resolution => {
+    const lang = langOf(from);
+    return lang ? resolve(ctx, from, spec, lang) : { kind: "unresolved" };
+  };
+}
+
+export { stripComments, langOf };
+export type { Resolution };
