@@ -14,6 +14,7 @@ import { EnvMap } from "../tools/EnvMap";
 import { CodeSearch } from "../tools/CodeSearch";
 import { DependencyGraph } from "../tools/DependencyGraph";
 import { BlastRadius } from "../tools/BlastRadius";
+import { Hotspots } from "../tools/Hotspots";
 
 const IMPLEMENTATIONS: Record<string, ComponentType> = {
   overview: Overview,
@@ -23,6 +24,7 @@ const IMPLEMENTATIONS: Record<string, ComponentType> = {
   "code-search": CodeSearch,
   "dependency-graph": DependencyGraph,
   "blast-radius": BlastRadius,
+  hotspots: Hotspots,
 };
 
 export function CategoryPage() {

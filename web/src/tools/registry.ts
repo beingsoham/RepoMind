@@ -85,7 +85,7 @@ export const tools: Tool[] = [
   // History
   { id: "ownership", name: "Ownership", category: "history", icon: Users, status: "soon",
     description: "Who knows each area of the code, and bus-factor risks.", keywords: "blame authors" },
-  { id: "hotspots", name: "Hotspots", category: "history", icon: Flame, status: "soon",
+  { id: "hotspots", name: "Hotspots", category: "history", icon: Flame, status: "ready", featured: true,
     description: "Most-changed files: where the important code lives.", keywords: "churn activity" },
 
   // Contribute
