@@ -16,6 +16,8 @@ import { ownership, blameFile } from "./tools/ownership.ts";
 import { deadCode } from "./tools/deadcode.ts";
 import { archDiff, refs, WORKTREE } from "./tools/archdiff.ts";
 import { apiRoutes } from "./tools/routes.ts";
+import { scanSecrets } from "./tools/secrets.ts";
+import { scanVulns, vulnStatus, type VulnMode } from "./tools/vulns.ts";
 import { WINDOWS, type Window } from "./tools/gitlog.ts";
 import { localOnly, requireJson, securityHeaders } from "./security.ts";
 
@@ -106,6 +108,19 @@ app.get("/api/tools/archdiff", wrap(async (req) =>
   archDiff(String(req.query.base ?? "HEAD"), String(req.query.head ?? WORKTREE))));
 
 app.get("/api/tools/routes", wrap(async () => apiRoutes()));
+
+app.get("/api/tools/secrets", wrap(async (req) => {
+  const mode = String(req.query.mode ?? "files");
+  if (mode !== "files" && mode !== "history") throw new HttpError(400, "mode must be files or history.");
+  return scanSecrets(mode);
+}));
+app.get("/api/tools/vulns/status", wrap(async () => vulnStatus()));
+// POST + JSON body: "download" and "online" use the network, so they must not be triggerable cross-site.
+app.post("/api/tools/vulns/scan", wrap(async (req) => {
+  const mode = String(req.body?.mode ?? "offline") as VulnMode;
+  if (!["offline", "download", "online"].includes(mode)) throw new HttpError(400, "mode must be offline, download or online.");
+  return scanVulns(mode);
+}));
 
 app.use("/api", (_req, res) => res.status(404).json({ error: "Unknown API route." }));
 
