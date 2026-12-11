@@ -95,10 +95,10 @@ export const tools: Tool[] = [
     description: "README mentions of scripts, routes and variables that no longer exist.", keywords: "stale readme" },
 
   // Security
-  { id: "secrets", name: "Secrets Scan", category: "security", icon: ShieldAlert, status: "soon",
-    description: "Find committed API keys and tokens (values are masked).", keywords: "gitleaks leaks keys" },
-  { id: "vulns", name: "Vulnerable Dependencies", category: "security", icon: Bug, status: "soon",
-    description: "Known vulnerabilities from the OSV database.", keywords: "cve osv audit" },
+  { id: "secrets", name: "Secrets Scan", category: "security", icon: ShieldAlert, status: "ready", featured: true,
+    description: "Committed API keys, tokens, private keys and .env files, in files or git history.", keywords: "gitleaks leaks keys" },
+  { id: "vulns", name: "Vulnerable Dependencies", category: "security", icon: Bug, status: "ready", featured: true,
+    description: "Known vulnerabilities in your locked package versions, checked offline.", keywords: "cve osv audit" },
 
   // Export
   { id: "context-pack", name: "Context Pack", category: "export", icon: Package, status: "soon", featured: true,

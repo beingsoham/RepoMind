@@ -20,6 +20,8 @@ import { Ownership } from "../tools/Ownership";
 import { DeadCode } from "../tools/DeadCode";
 import { ArchDiff } from "../tools/ArchDiff";
 import { ApiRoutes } from "../tools/ApiRoutes";
+import { SecretsScan } from "../tools/SecretsScan";
+import { VulnDeps } from "../tools/VulnDeps";
 
 const IMPLEMENTATIONS: Record<string, ComponentType> = {
   overview: Overview,
@@ -35,6 +37,8 @@ const IMPLEMENTATIONS: Record<string, ComponentType> = {
   "dead-code": DeadCode,
   "arch-diff": ArchDiff,
   routes: ApiRoutes,
+  secrets: SecretsScan,
+  vulns: VulnDeps,
 };
 
 export function CategoryPage() {
