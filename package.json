@@ -11,7 +11,8 @@
     "dev": "concurrently -k -n api,web -c blue,green \"tsx watch server/index.ts\" \"vite\"",
     "build": "vite build",
     "start": "NODE_ENV=production tsx server/index.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "security": "bash scripts/security.sh"
   },
   "dependencies": {
     "cors": "^2.8.5",
