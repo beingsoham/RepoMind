@@ -75,6 +75,7 @@ match url.path() {
     "/report" => report(),
     _ => {}
 }`,
+  "web/Nav.tsx": `const active = location.pathname === \`/\${id}\` || location.pathname === "/settings";`,
   "worker/index.js": `const { pathname } = new URL(req.url);
 if (pathname === "/ping") {}
 switch (pathname) {
@@ -145,4 +146,5 @@ test("hand-written routing in Rust and JS workers", async () => {
   const { routes } = await apiRoutes();
   assert.ok(has(routes, "POST", "/v2/lyrics", { handler: "lyrics", framework: "manual" }));
   for (const p of ["/stats", "/jam/*", "/report", "/ping", "/feed"]) assert.ok(has(routes, "ANY", p), p);
+  assert.ok(!routes.some((r) => r.file === "web/Nav.tsx"), "client-side pathname checks are not HTTP routes");
 });

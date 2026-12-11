@@ -16,6 +16,7 @@ interface Diff {
   packages: { added: { name: string; uses: number }[]; removed: string[] };
   stack: { added: string[]; removed: string[] };
   env: { added: string[]; removed: string[] };
+  routes: { added: string[]; removed: string[] };
   hubs: { id: string; before: number; after: number }[];
   summary: Record<string, number>;
 }
@@ -70,6 +71,7 @@ function Result({ base, head }: { base: string; head: string }) {
     ["imports added", s.edgesAdded, "neutral"], ["imports removed", s.edgesRemoved, "neutral"],
     ["new cycles", s.newCycles, s.newCycles ? "bad" : "neutral"], ["cycles resolved", s.resolvedCycles, s.resolvedCycles ? "good" : "neutral"],
     ["new packages", s.newPackages, "neutral"], ["packages dropped", s.removedPackages, "neutral"],
+    ["routes added", s.routesAdded, "neutral"], ["routes removed", s.routesRemoved, s.routesRemoved ? "bad" : "neutral"],
   ];
   const fileItem = (p: string) => <Link to={fileLink(p)} className="hover:text-accent">{p}</Link>;
   const edgeItem = (e: { from: string; to: string }) => <span title={`${e.from} → ${e.to}`}>{e.from} <span className="text-faint">→</span> {e.to}</span>;
@@ -101,6 +103,12 @@ function Result({ base, head }: { base: string; head: string }) {
               <li key={`r${i}`} className="px-4 py-2"><span className="mr-2 text-xs font-semibold text-c-green">RESOLVED</span><span className="font-mono text-xs text-dim">{c.join(" ⇄ ")}</span></li>
             ))}
           </ul>
+        </Panel>
+      )}
+
+      {(data.routes.added.length > 0 || data.routes.removed.length > 0) && (
+        <Panel title="API routes" right={<span className="text-xs text-faint">removed routes can break clients</span>}>
+          <Delta render="chips" added={data.routes.added} removed={data.routes.removed} empty="" />
         </Panel>
       )}
 

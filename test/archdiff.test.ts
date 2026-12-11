@@ -38,6 +38,7 @@ before(async () => {
     "src/a.ts": `import { b } from "./b";\nimport { e } from "./e";`,
     "src/d.ts": `export const d = 1;`,
     "src/e.ts": `import { z } from "zod";\nexport const e = process.env.API_KEY;`,
+    "src/server.ts": `app.get("/health", ok);\napp.post("/orders", createOrder);`,
   });
   git("add", "-A"); git("commit", "-qm", "v2");
   await openRepo(dir);
@@ -46,7 +47,7 @@ after(async () => { await cleanupSnapshots(); await fs.rm(dir, { recursive: true
 
 test("diffs two commits: files, imports, cycles, packages, stack, env", async () => {
   const d = await archDiff("v1", "HEAD");
-  assert.deepEqual(d.files.added, ["src/e.ts"]);
+  assert.deepEqual(d.files.added, ["src/e.ts", "src/server.ts"]);
   assert.ok(d.edges.added.some((e) => e.from === "src/a.ts" && e.to === "src/e.ts"));
   assert.ok(d.edges.removed.some((e) => e.from === "src/d.ts" && e.to === "src/c.ts"));
   assert.deepEqual(d.cycles.resolved, [["src/c.ts", "src/d.ts"]]);
@@ -55,6 +56,8 @@ test("diffs two commits: files, imports, cycles, packages, stack, env", async ()
   assert.deepEqual(d.packages.removed, ["lodash"]);
   assert.ok(d.stack.added.includes("React"));
   assert.deepEqual(d.env.added, ["API_KEY"]);
+  assert.deepEqual(d.routes.added, ["GET /health", "POST /orders"]);
+  assert.equal(d.summary.routesAdded, 2);
   assert.match(d.base, /^v1 · [0-9a-f]{7} · v1$/);
 });
 

@@ -69,8 +69,8 @@ export const tools: Tool[] = [
     description: "Who imports whom, cycles, hub files and what breaks when a file changes.", keywords: "imports modules cycles" },
   { id: "architecture-diagram", name: "Architecture Diagram", category: "architecture", icon: Boxes, status: "soon",
     description: "Layered diagram from folders, imports and routes, exported as Mermaid.", keywords: "mermaid layers components" },
-  { id: "routes", name: "API Routes", category: "architecture", icon: Route, status: "soon",
-    description: "Every HTTP endpoint with method, path and handler.", keywords: "endpoints express fastapi rest" },
+  { id: "routes", name: "API Routes", category: "architecture", icon: Route, status: "ready", featured: true,
+    description: "Every HTTP endpoint with method, path and handler, across 15+ frameworks.", keywords: "endpoints express fastapi rest" },
 
   // Change safely
   { id: "blast-radius", name: "Blast Radius", category: "change", icon: Radar, status: "ready", featured: true,

@@ -19,6 +19,7 @@ import { CoChange } from "../tools/CoChange";
 import { Ownership } from "../tools/Ownership";
 import { DeadCode } from "../tools/DeadCode";
 import { ArchDiff } from "../tools/ArchDiff";
+import { ApiRoutes } from "../tools/ApiRoutes";
 
 const IMPLEMENTATIONS: Record<string, ComponentType> = {
   overview: Overview,
@@ -33,6 +34,7 @@ const IMPLEMENTATIONS: Record<string, ComponentType> = {
   ownership: Ownership,
   "dead-code": DeadCode,
   "arch-diff": ArchDiff,
+  routes: ApiRoutes,
 };
 
 export function CategoryPage() {

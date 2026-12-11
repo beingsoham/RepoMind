@@ -10,6 +10,7 @@ import { getRepo, run, snapshotRepo, withRepo, HttpError, type Repo } from "../r
 import { dependencyGraph, type Graph } from "./graph.ts";
 import { stack } from "./stack.ts";
 import { envMap } from "./env.ts";
+import { apiRoutes } from "./routes.ts";
 
 export const WORKTREE = "WORKTREE";
 
@@ -75,19 +76,28 @@ process.once("exit", () => { for (const { dir } of snapshots.values()) try { rmS
 
 // ---------- Analysis of one side ----------
 
-interface Side { label: string; graph: Graph; techs: string[]; env: string[] }
+interface Side { label: string; graph: Graph; techs: string[]; env: string[]; routes: string[] }
+
+async function collect(): Promise<Omit<Side, "label">> {
+  const graph = await dependencyGraph();
+  const st = await stack();
+  const env = await envMap();
+  const rt = await apiRoutes();
+  return {
+    graph,
+    techs: st.technologies.map((t) => t.name),
+    env: env.variables.filter((v) => !v.provided).map((v) => v.name),
+    routes: [...new Set(rt.routes.map((r) => `${r.method} ${r.path}`))],
+  };
+}
 
 async function analyse(ref: string): Promise<Side> {
   if (ref === WORKTREE) {
-    const [graph, st, env] = [await dependencyGraph(), await stack(), await envMap()];
-    return { label: "Working tree (as opened)", graph, techs: st.technologies.map((t) => t.name), env: env.variables.filter((v) => !v.provided).map((v) => v.name) };
+    return { label: "Working tree (as opened)", ...(await collect()) };
   }
   const { sha, label } = await resolveRef(ref);
   const snap = await extract(sha);
-  return withRepo(snap, async () => {
-    const [graph, st, env] = [await dependencyGraph(), await stack(), await envMap()];
-    return { label, graph, techs: st.technologies.map((t) => t.name), env: env.variables.filter((v) => !v.provided).map((v) => v.name) };
-  });
+  return withRepo(snap, async () => ({ label, ...(await collect()) }));
 }
 
 // ---------- Diff ----------
@@ -104,8 +114,9 @@ export interface ArchDiff {
   packages: { added: { name: string; uses: number }[]; removed: string[] };
   stack: { added: string[]; removed: string[] };
   env: { added: string[]; removed: string[] };
+  routes: { added: string[]; removed: string[] };
   hubs: { id: string; before: number; after: number }[];
-  summary: { filesAdded: number; filesRemoved: number; edgesAdded: number; edgesRemoved: number; newCycles: number; resolvedCycles: number; newPackages: number; removedPackages: number };
+  summary: { filesAdded: number; filesRemoved: number; edgesAdded: number; edgesRemoved: number; newCycles: number; resolvedCycles: number; newPackages: number; removedPackages: number; routesAdded: number; routesRemoved: number };
 }
 
 export async function archDiff(baseRef: string, headRef: string): Promise<ArchDiff> {
@@ -139,6 +150,9 @@ export async function archDiff(baseRef: string, headRef: string): Promise<ArchDi
   const resolved = [...cb.keys()].filter((k) => !ch.has(k)).map((k) => cb.get(k)!);
   const pkgAdded = [...extH.keys()].filter((n) => !extB.has(n)).map((name) => ({ name, uses: extH.get(name)! })).sort((a, b) => b.uses - a.uses);
   const pkgRemoved = [...extB.keys()].filter((n) => !extH.has(n)).sort();
+  const byPath = (a: string, b: string) => a.slice(a.indexOf(" ")).localeCompare(b.slice(b.indexOf(" "))) || a.localeCompare(b);
+  const routesAdded = setDiff(new Set(base.routes), new Set(head.routes)).sort(byPath);
+  const routesRemoved = setDiff(new Set(head.routes), new Set(base.routes)).sort(byPath);
 
   return {
     base: base.label,
@@ -149,12 +163,14 @@ export async function archDiff(baseRef: string, headRef: string): Promise<ArchDi
     packages: { added: pkgAdded, removed: pkgRemoved },
     stack: { added: setDiff(new Set(base.techs), new Set(head.techs)).sort(), removed: setDiff(new Set(head.techs), new Set(base.techs)).sort() },
     env: { added: setDiff(new Set(base.env), new Set(head.env)).sort(), removed: setDiff(new Set(head.env), new Set(base.env)).sort() },
+    routes: { added: routesAdded, removed: routesRemoved },
     hubs,
     summary: {
       filesAdded: filesAdded.length, filesRemoved: filesRemoved.length,
       edgesAdded: edgesAdded.length, edgesRemoved: edgesRemoved.length,
       newCycles: newCycles.length, resolvedCycles: resolved.length,
       newPackages: pkgAdded.length, removedPackages: pkgRemoved.length,
+      routesAdded: routesAdded.length, routesRemoved: routesRemoved.length,
     },
   };
 }

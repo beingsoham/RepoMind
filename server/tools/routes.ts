@@ -269,9 +269,11 @@ function scanRust(file: string, src: string): Route[] {
 /** Hand-written routing in JS (Workers, Deno, Bun.serve): pathname === "/x", case "/x": */
 function scanManualJs(file: string, src: string): Route[] {
   if (!/\bpathname\b/.test(src)) return [];
+  // Only server code: browser code compares location.pathname for client-side navigation.
+  if (!/\b(req|request)\.url\b|export\s+default\s*\{[\s\S]{0,200}?\bfetch\b|\b(Bun|Deno)\.serve\b|addEventListener\(\s*["']fetch["']|createServer\s*\(/.test(src)) return [];
   const out: Route[] = [];
-  for (const m of src.matchAll(/pathname\s*===?\s*["'`](\/[^"'`]*)["'`]/g)) out.push({ method: "ANY", path: m[1], file, line: lineAt(src, m.index!), handler: null, framework: "manual" });
-  for (const m of src.matchAll(/\bcase\s+["'`](\/[^"'`]*)["'`]\s*:/g)) out.push({ method: "ANY", path: m[1], file, line: lineAt(src, m.index!), handler: null, framework: "manual" });
+  for (const m of src.matchAll(/pathname\s*===?\s*["'`](\/[^"'`$]*)["'`]/g)) out.push({ method: "ANY", path: m[1], file, line: lineAt(src, m.index!), handler: null, framework: "manual" });
+  for (const m of src.matchAll(/\bcase\s+["'`](\/[^"'`$]*)["'`]\s*:/g)) out.push({ method: "ANY", path: m[1], file, line: lineAt(src, m.index!), handler: null, framework: "manual" });
   return out;
 }
 
