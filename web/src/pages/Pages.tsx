@@ -18,6 +18,7 @@ import { Hotspots } from "../tools/Hotspots";
 import { CoChange } from "../tools/CoChange";
 import { Ownership } from "../tools/Ownership";
 import { DeadCode } from "../tools/DeadCode";
+import { ArchDiff } from "../tools/ArchDiff";
 
 const IMPLEMENTATIONS: Record<string, ComponentType> = {
   overview: Overview,
@@ -31,6 +32,7 @@ const IMPLEMENTATIONS: Record<string, ComponentType> = {
   "co-change": CoChange,
   ownership: Ownership,
   "dead-code": DeadCode,
+  "arch-diff": ArchDiff,
 };
 
 export function CategoryPage() {

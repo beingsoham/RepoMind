@@ -165,14 +165,15 @@ export async function refs() {
   if (!repo.isGit) throw new HttpError(400, "Architecture Diff needs a git repository.");
   const lines = async (args: string[]) => (await run("git", ["-C", repo.root, ...args]).catch(() => ({ stdout: "" }))).stdout.split("\n").filter(Boolean);
   const [branches, tags, commits, current] = await Promise.all([
-    lines(["for-each-ref", "--sort=-committerdate", "--format=%(refname:short)", "refs/heads", "refs/remotes"]),
+    lines(["for-each-ref", "--sort=-committerdate", "--format=%(refname)\x1f%(refname:short)", "refs/heads", "refs/remotes"]),
     lines(["for-each-ref", "--sort=-creatordate", "--format=%(refname:short)", "--count=30", "refs/tags"]),
     lines(["log", "-40", "--format=%h\x1f%s\x1f%ar"]),
     lines(["rev-parse", "--abbrev-ref", "HEAD"]),
   ]);
   return {
     current: current[0] ?? "HEAD",
-    branches: branches.filter((b) => !b.endsWith("/HEAD")).slice(0, 40),
+    // Skip symbolic remote HEADs (refs/remotes/origin/HEAD shortens to just "origin").
+    branches: branches.filter((l) => !l.split("\x1f")[0].endsWith("/HEAD")).map((l) => l.split("\x1f")[1]).slice(0, 40),
     tags,
     commits: commits.map((l) => { const [sha, subject, when] = l.split("\x1f"); return { sha, subject, when }; }),
   };

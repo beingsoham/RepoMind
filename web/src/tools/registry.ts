@@ -77,8 +77,8 @@ export const tools: Tool[] = [
     description: "What depends on this file, and which tests cover it.", keywords: "impact dependents" },
   { id: "co-change", name: "Co-change Map", category: "change", icon: Link2, status: "ready",
     description: "Files that usually change together, from git history.", keywords: "coupling git history" },
-  { id: "arch-diff", name: "Architecture Diff", category: "change", icon: GitCompareArrows, status: "soon",
-    description: "New dependencies, routes and cycles between two commits.", keywords: "compare commits" },
+  { id: "arch-diff", name: "Architecture Diff", category: "change", icon: GitCompareArrows, status: "ready",
+    description: "New imports, cycles, packages, stack and env vars between two versions.", keywords: "compare commits" },
   { id: "dead-code", name: "Dead Code", category: "change", icon: Scissors, status: "ready",
     description: "Unreachable files, exports nothing imports, and unused packages.", keywords: "unused exports knip" },
 
