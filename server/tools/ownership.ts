@@ -31,7 +31,7 @@ export interface OwnershipResult {
   authors: Author[];
   areas: AreaOwnership[];
   files: FileOwnership[];
-  risks: { kind: "single-owner" | "inactive-owner"; dir: string; files: number; owner: string; detail: string }[];
+  risks: { kind: "single-owner" | "inactive-owner" | "many-single-owners"; dir: string; files: number; owner: string; detail: string }[];
   botsIgnored: number;
 }
 
@@ -142,6 +142,26 @@ export async function ownership(): Promise<OwnershipResult> {
     } else if (a.busFactor === 1 && owner.share >= 70 && teamSize > 1) {
       risks.push({ kind: "single-owner", dir: a.dir, files: a.files, owner: owner.author, detail: `${owner.author} holds ${owner.share}% of the knowledge` });
     }
+  }
+  // Collapse sibling sub-folders flagged for the same reason (e.g. one translator per locales/xx-XX)
+  // into one entry for the parent, so a handful of real risks aren't buried.
+  const byParent = new Map<string, typeof risks>();
+  for (const r of risks) if (r.dir.includes("/")) {
+    const parent = r.dir.split("/")[0];
+    byParent.set(parent, [...(byParent.get(parent) ?? []), r]);
+  }
+  for (const [parent, group] of byParent) {
+    const parentFlagged = risks.some((r) => r.dir === parent);
+    if (!parentFlagged && group.length < 3) continue;
+    for (const g of group) risks.splice(risks.indexOf(g), 1); // the parent entry already covers them
+    if (parentFlagged) continue;
+    const owners = [...new Set(group.map((g) => g.owner))];
+    risks.push({
+      kind: "many-single-owners", dir: parent, files: group.reduce((sum, g) => sum + g.files, 0), owner: owners[0],
+      detail: owners.length === 1
+        ? `${group.length} sub-folders all rely on ${owners[0]}`
+        : `${group.length} sub-folders each rely on one person (${owners.length} different people)`,
+    });
   }
   risks.sort((x, y) => Number(y.kind === "inactive-owner") - Number(x.kind === "inactive-owner") || y.files - x.files);
 

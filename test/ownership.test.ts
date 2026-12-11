@@ -41,6 +41,10 @@ before(async () => {
   // a bot and a binary file must be ignored
   await commit("dependabot[bot]", 5, { "billing/a.ts": lines(100, "a") + "bump\n" });
   await commit("Bo", 5, { "logo.png": "\x89PNG\x00binary" });
+  // i18n/: one translator per language folder → grouped into one parent risk
+  for (const [lang, who] of [["de", "Dee"], ["fr", "Fay"], ["es", "Eli"]]) {
+    await commit(who, 3, Object.fromEntries(["a", "b", "c"].map((n) => [`i18n/${lang}/${n}.ftl`, lines(30, `${lang}${n}`)])));
+  }
   await openRepo(dir);
 });
 after(() => fs.rm(dir, { recursive: true, force: true }));
@@ -83,4 +87,13 @@ test("blame gives exact current line ownership", async () => {
   assert.equal(b.totalLines, 110);
   assert.deepEqual(b.authors.map((a) => [a.name, a.lines]), [["Bo", 60], ["Ana", 50]]);
   await assert.rejects(blameFile("../../etc/passwd"));
+});
+
+test("sibling sub-folder risks are grouped under their parent", async () => {
+  const r = await ownership();
+  const i18n = r.risks.filter((x) => x.dir.startsWith("i18n"));
+  assert.equal(i18n.length, 1);
+  assert.equal(i18n[0].kind, "many-single-owners");
+  assert.equal(i18n[0].files, 9);
+  assert.match(i18n[0].detail, /3 sub-folders each rely on one person \(3 different people\)/);
 });

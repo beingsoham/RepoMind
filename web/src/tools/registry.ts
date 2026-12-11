@@ -83,7 +83,7 @@ export const tools: Tool[] = [
     description: "Unused files and exports.", keywords: "unused exports knip" },
 
   // History
-  { id: "ownership", name: "Ownership", category: "history", icon: Users, status: "soon",
+  { id: "ownership", name: "Ownership", category: "history", icon: Users, status: "ready",
     description: "Who knows each area of the code, and bus-factor risks.", keywords: "blame authors" },
   { id: "hotspots", name: "Hotspots", category: "history", icon: Flame, status: "ready", featured: true,
     description: "Most-changed files: where the important code lives.", keywords: "churn activity" },

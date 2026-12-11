@@ -16,6 +16,7 @@ import { DependencyGraph } from "../tools/DependencyGraph";
 import { BlastRadius } from "../tools/BlastRadius";
 import { Hotspots } from "../tools/Hotspots";
 import { CoChange } from "../tools/CoChange";
+import { Ownership } from "../tools/Ownership";
 
 const IMPLEMENTATIONS: Record<string, ComponentType> = {
   overview: Overview,
@@ -27,6 +28,7 @@ const IMPLEMENTATIONS: Record<string, ComponentType> = {
   "blast-radius": BlastRadius,
   hotspots: Hotspots,
   "co-change": CoChange,
+  ownership: Ownership,
 };
 
 export function CategoryPage() {
