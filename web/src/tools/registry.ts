@@ -73,7 +73,7 @@ export const tools: Tool[] = [
     description: "Every HTTP endpoint with method, path and handler.", keywords: "endpoints express fastapi rest" },
 
   // Change safely
-  { id: "blast-radius", name: "Blast Radius", category: "change", icon: Radar, status: "soon", featured: true,
+  { id: "blast-radius", name: "Blast Radius", category: "change", icon: Radar, status: "ready", featured: true,
     description: "What depends on this file, and which tests cover it.", keywords: "impact dependents" },
   { id: "co-change", name: "Co-change Map", category: "change", icon: Link2, status: "soon",
     description: "Files that usually change together, from git history.", keywords: "coupling git history" },

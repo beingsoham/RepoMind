@@ -13,6 +13,7 @@ import { SetupDoctor } from "../tools/SetupDoctor";
 import { EnvMap } from "../tools/EnvMap";
 import { CodeSearch } from "../tools/CodeSearch";
 import { DependencyGraph } from "../tools/DependencyGraph";
+import { BlastRadius } from "../tools/BlastRadius";
 
 const IMPLEMENTATIONS: Record<string, ComponentType> = {
   overview: Overview,
@@ -21,6 +22,7 @@ const IMPLEMENTATIONS: Record<string, ComponentType> = {
   "env-map": EnvMap,
   "code-search": CodeSearch,
   "dependency-graph": DependencyGraph,
+  "blast-radius": BlastRadius,
 };
 
 export function CategoryPage() {

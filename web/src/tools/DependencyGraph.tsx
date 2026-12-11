@@ -47,6 +47,7 @@ function Inspector({ file, onSelect }: { file: string; onSelect: (id: string) =>
       <div className="flex flex-wrap items-center gap-2">
         <Link to={fileLink(file)} className="font-mono text-sm font-semibold hover:text-accent">{file}</Link>
         {data.inCycle && <Badge tone="warn">in a cycle of {data.inCycle.length}</Badge>}
+        <Link to={`/tools/blast-radius?file=${encodeURIComponent(file)}`} className="ml-auto text-xs text-accent hover:underline">Blast radius & tests →</Link>
       </div>
       <p className="text-sm text-dim">
         Changing this file can affect <b className="text-ink">{data.dependents.length}</b> file{data.dependents.length === 1 ? "" : "s"}
