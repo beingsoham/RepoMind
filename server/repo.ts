@@ -129,7 +129,7 @@ async function listFiles(root: string, isGit: boolean): Promise<string[]> {
   return out;
 }
 
-export async function openRepo(input: string): Promise<Repo> {
+export async function openRepo(input: string, opts: { remember?: boolean } = {}): Promise<Repo> {
   const trimmed = input.trim();
   if (!trimmed) throw new HttpError(400, "Enter a folder path or a git URL.");
   if (trimmed.length > 2048) throw new HttpError(400, "That path is too long.");
@@ -155,7 +155,7 @@ export async function openRepo(input: string): Promise<Repo> {
   files.sort((a, b) => a.path.localeCompare(b.path));
 
   current = { root, name: path.basename(root), isGit, files, openedAt: new Date().toISOString(), truncated };
-  await rememberRecent(isGitUrl(trimmed) ? trimmed : root, current.name);
+  if (opts.remember !== false) await rememberRecent(isGitUrl(trimmed) ? trimmed : root, current.name);
   return current;
 }
 
