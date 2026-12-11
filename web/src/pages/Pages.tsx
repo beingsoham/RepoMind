@@ -31,6 +31,7 @@ import { DataModel } from "../tools/DataModel";
 import { CodebaseTour } from "../tools/CodebaseTour";
 import { GoodFirstFiles } from "../tools/GoodFirstFiles";
 import { DocsDrift } from "../tools/DocsDrift";
+import { HtmlReport } from "../tools/HtmlReport";
 
 const IMPLEMENTATIONS: Record<string, ComponentType> = {
   overview: Overview,
@@ -57,6 +58,7 @@ const IMPLEMENTATIONS: Record<string, ComponentType> = {
   tour: CodebaseTour,
   "first-files": GoodFirstFiles,
   "docs-drift": DocsDrift,
+  "html-report": HtmlReport,
 };
 
 export function CategoryPage() {

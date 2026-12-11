@@ -105,8 +105,8 @@ export const tools: Tool[] = [
     description: "The repo's facts and most relevant code in one file, sized for any AI chat. Secrets stripped.", keywords: "prompt llm repomix" },
   { id: "docs-generator", name: "Docs Generator", category: "export", icon: FileText, status: "ready",
     description: "README, ARCHITECTURE (with diagram), SETUP and API docs from verified facts only.", keywords: "markdown documentation" },
-  { id: "html-report", name: "HTML Report", category: "export", icon: FileCode2, status: "soon",
-    description: "The whole repo map as one shareable offline HTML file.", keywords: "share report" },
+  { id: "html-report", name: "HTML Report", category: "export", icon: FileCode2, status: "ready", featured: true,
+    description: "The whole analysis as one shareable, offline HTML file. No scripts, safe to send.", keywords: "share report" },
   { id: "mcp-server", name: "MCP Server", category: "export", icon: Plug, status: "ready", featured: true,
     description: "Give Claude Code, Cursor or VS Code 18 read-only RepoMind tools for this repo.", keywords: "model context protocol agent" },
 ];
