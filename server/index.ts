@@ -19,6 +19,7 @@ import { apiRoutes } from "./tools/routes.ts";
 import { scanSecrets } from "./tools/secrets.ts";
 import { scanVulns, vulnStatus, type VulnMode } from "./tools/vulns.ts";
 import { mcpConfig, mcpSelfTest } from "./tools/mcpinfo.ts";
+import { buildContextPack, type PackMode, type PackFormat } from "./tools/contextpack.ts";
 import { WINDOWS, type Window } from "./tools/gitlog.ts";
 import { localOnly, requireJson, securityHeaders } from "./security.ts";
 
@@ -125,6 +126,17 @@ app.post("/api/tools/vulns/scan", wrap(async (req) => {
 
 app.get("/api/tools/mcp/config", wrap(async () => mcpConfig()));
 app.post("/api/tools/mcp/selftest", wrap(async () => mcpSelfTest()));
+
+app.post("/api/tools/contextpack", wrap(async (req) => {
+  const b = req.body ?? {};
+  const mode = String(b.mode ?? "key") as PackMode;
+  const format = String(b.format ?? "markdown") as PackFormat;
+  if (!["key", "focus", "all"].includes(mode)) throw new HttpError(400, "mode must be key, focus or all.");
+  if (!["markdown", "xml"].includes(format)) throw new HttpError(400, "format must be markdown or xml.");
+  const focus = Array.isArray(b.focus) ? b.focus.map(String).slice(0, 100) : [];
+  if (mode === "focus" && !focus.length) throw new HttpError(400, "Pick at least one file to focus on.");
+  return buildContextPack({ mode, format, focus, budget: Number(b.budget) || 32_000, includeTests: Boolean(b.includeTests) });
+}));
 
 app.use("/api", (_req, res) => res.status(404).json({ error: "Unknown API route." }));
 
