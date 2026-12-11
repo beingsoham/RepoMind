@@ -103,8 +103,8 @@ export const tools: Tool[] = [
   // Export
   { id: "context-pack", name: "Context Pack", category: "export", icon: Package, status: "ready", featured: true,
     description: "The repo's facts and most relevant code in one file, sized for any AI chat. Secrets stripped.", keywords: "prompt llm repomix" },
-  { id: "docs-generator", name: "Docs Generator", category: "export", icon: FileText, status: "soon",
-    description: "README, ARCHITECTURE and SETUP Markdown from detected facts.", keywords: "markdown documentation" },
+  { id: "docs-generator", name: "Docs Generator", category: "export", icon: FileText, status: "ready",
+    description: "README, ARCHITECTURE (with diagram), SETUP and API docs from verified facts only.", keywords: "markdown documentation" },
   { id: "html-report", name: "HTML Report", category: "export", icon: FileCode2, status: "soon",
     description: "The whole repo map as one shareable offline HTML file.", keywords: "share report" },
   { id: "mcp-server", name: "MCP Server", category: "export", icon: Plug, status: "ready", featured: true,

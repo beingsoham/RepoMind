@@ -24,6 +24,7 @@ import { SecretsScan } from "../tools/SecretsScan";
 import { VulnDeps } from "../tools/VulnDeps";
 import { McpServer } from "../tools/McpServer";
 import { ContextPack } from "../tools/ContextPack";
+import { DocsGenerator } from "../tools/DocsGenerator";
 
 const IMPLEMENTATIONS: Record<string, ComponentType> = {
   overview: Overview,
@@ -43,6 +44,7 @@ const IMPLEMENTATIONS: Record<string, ComponentType> = {
   vulns: VulnDeps,
   "mcp-server": McpServer,
   "context-pack": ContextPack,
+  "docs-generator": DocsGenerator,
 };
 
 export function CategoryPage() {

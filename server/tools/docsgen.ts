@@ -46,18 +46,21 @@ const banner = (repo: string) =>
 /** Areas (folders) with file counts, key files, and import edges between them. */
 function architecture(graph: Graph) {
   const src = graph.nodes.filter((n) => n.lang !== "pkg").map((n) => n.id).filter((p) => !isTestFile(p));
-  // Start one area per top-level folder; while one area holds most of the code and has sub-folders,
-  // go one level deeper for that top-level folder (max 4 levels), so "web/src" becomes components, tools, …
+  // Start with one area per top-level folder. Any area with 6+ files, most of them in sub-folders,
+  // goes one level deeper (max 4 levels): "web/src" becomes components, tools, pages; "server" splits off "server/tools".
   const depthFor = new Map<string, number>();
   for (let round = 0; round < 3; round++) {
-    const counts = new Map<string, number>();
-    for (const p of src) { const a = areaOf(p, depthFor); counts.set(a, (counts.get(a) ?? 0) + 1); }
-    const [biggest, n] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0] ?? ["", 0];
-    if (!biggest || biggest === "(root)" || n < Math.max(8, src.length * 0.4)) break;
-    const deeper = src.filter((p) => p.startsWith(biggest + "/") && p.split("/").length > biggest.split("/").length + 1);
-    if (deeper.length < n * 0.5) break; // mostly flat: splitting wouldn't help
-    const top = biggest.split("/")[0];
-    depthFor.set(top, (depthFor.get(top) ?? 1) + 1);
+    const byArea = new Map<string, string[]>();
+    for (const p of src) { const a = areaOf(p, depthFor); byArea.set(a, [...(byArea.get(a) ?? []), p]); }
+    let changed = false;
+    for (const [area, list] of byArea) {
+      if (area === "(root)" || list.length < 6) continue;
+      const depth = area.split("/").length;
+      const deeper = list.filter((p) => p.split("/").length > depth + 1).length;
+      const top = area.split("/")[0];
+      if (deeper >= list.length * 0.5 && (depthFor.get(top) ?? 1) === depth) { depthFor.set(top, depth + 1); changed = true; }
+    }
+    if (!changed) break;
   }
   const areas = new Map<string, { files: string[] }>();
   for (const p of src) {
