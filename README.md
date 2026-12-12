@@ -1,6 +1,18 @@
-# RepoMind
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/repomind-wordmark-dark.svg">
+    <img src="assets/repomind-wordmark-light.svg" alt="RepoMind" width="300">
+  </picture>
+</p>
 
-**Every repo tool. One place.**
+<p align="center"><b>Every repo tool. One place.</b></p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-dark.png">
+    <img src="docs/screenshots/home-light.png" alt="RepoMind home page: 25 repo tools in one place" width="900">
+  </picture>
+</p>
 
 Open any codebase and understand it, run it, search it, change it safely and document it, without jumping between ten different sites. 25 tools, one interface.
 
@@ -98,6 +110,18 @@ test/              node:test suites, incl. attack tests and an MCP end-to-end te
 - Repository paths can't escape the repo, including through symlinks.
 - Repository text is untrusted: the UI never injects HTML, the Markdown preview builds elements directly, and the HTML report has a no-script CSP.
 - Every push runs Semgrep, gitleaks, osv-scanner and npm audit in CI, plus the test suite.
+
+## Logo
+
+The logo is a magnifier looking into a git branch: see inside any repository.
+
+| File | Use |
+|---|---|
+| [`assets/repomind-logo.svg`](assets/repomind-logo.svg) | App icon / favicon |
+| [`assets/repomind-wordmark-dark.svg`](assets/repomind-wordmark-dark.svg) | Logo + name, for dark backgrounds |
+| [`assets/repomind-wordmark-light.svg`](assets/repomind-wordmark-light.svg) | Logo + name, for light backgrounds |
+
+Developed by **Soham Mokashi**, B.Tech student.
 
 ## Credits
 

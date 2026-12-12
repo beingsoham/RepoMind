@@ -4,6 +4,7 @@ import { ChevronDown, ChevronRight, Clock, Coffee, FolderGit2, Home, LayoutGrid,
 import { SITE } from "../site";
 import { categories, toolsIn, toolById } from "../tools/registry";
 import { useRepo } from "../lib/repo";
+import { LogoMark } from "./LogoMark";
 import { CHAI_THANKED, ChaiModal } from "./ChaiModal";
 import { CreditLine } from "./Credit";
 import { usePref } from "../lib/prefs";
@@ -15,13 +16,7 @@ import { IconTile, Kbd } from "./ui";
 function Logo() {
   return (
     <Link to="/" className="flex items-center gap-2.5 rounded-md" aria-label="RepoMind home">
-      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="1" y="1" width="22" height="22" rx="5" fill="var(--color-raised)" stroke="var(--color-line)" />
-        <circle cx="8" cy="8" r="3" fill="var(--color-accent)" />
-        <circle cx="16" cy="16" r="3" fill="var(--color-c-blue)" />
-        <circle cx="16" cy="7" r="1.6" fill="var(--color-c-amber)" />
-        <path d="M10 10l4 4M10.5 7.6l4-.4" stroke="var(--color-ink)" strokeWidth="1.4" />
-      </svg>
+      <LogoMark size={28} />
       <span className="text-[15px] font-extrabold tracking-tight">RepoMind</span>
     </Link>
   );
