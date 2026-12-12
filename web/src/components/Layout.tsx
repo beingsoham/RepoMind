@@ -4,6 +4,7 @@ import { ChevronDown, ChevronRight, Clock, Coffee, FolderGit2, Home, LayoutGrid,
 import { SITE } from "../site";
 import { categories, toolsIn, toolById } from "../tools/registry";
 import { useRepo } from "../lib/repo";
+import { ChaiModal } from "./ChaiModal";
 import { CommandPalette } from "./CommandPalette";
 import { LiquidGlassToggle } from "./Glass";
 import { ThemeToggle } from "./ThemeToggle";
@@ -27,6 +28,7 @@ function Logo() {
 function Sidebar({ onSearch, collapsed }: { onSearch: () => void; collapsed: boolean }) {
   const { pathname } = useLocation();
   const { mode } = useRepo();
+  const [chai, setChai] = useState(false);
   const activeTool = pathname.startsWith("/tools/") ? toolById(pathname.split("/")[2]) : undefined;
   const activeCat = activeTool?.category ?? categories.find((c) => pathname === `/${c.id}`)?.id;
   const [open, setOpen] = useState<string | null>(activeCat ?? null);
@@ -97,11 +99,14 @@ function Sidebar({ onSearch, collapsed }: { onSearch: () => void; collapsed: boo
         </div>
       </nav>
       <div className="space-y-2 border-t border-line px-3 py-3 text-xs">
-        {SITE.support ? (
+        {SITE.upiId ? (
+          <button type="button" onClick={() => setChai(true)} className={`${supportCls} w-full`}><Coffee size={17} strokeWidth={2.3} /> {SITE.supportLabel}</button>
+        ) : SITE.support ? (
           <a href={SITE.support} target="_blank" rel="noreferrer noopener" className={supportCls}><Coffee size={17} strokeWidth={2.3} /> {SITE.supportLabel}</a>
         ) : (
           <Link to="/contact" className={supportCls}><Coffee size={17} strokeWidth={2.3} /> {SITE.supportLabel}</Link>
         )}
+        {chai && <ChaiModal onClose={() => setChai(false)} />}
         <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 pt-1 text-xs font-medium text-dim">
           {[["/about", "About"], ["/contact", "Contact"], ["/privacy", "Privacy"], ["/settings", "Settings"]].map(([to, label]) => (
             <NavLink key={to} to={to} className={({ isActive }) => isActive ? "text-ink underline underline-offset-4" : "hover:text-ink"}>{label}</NavLink>

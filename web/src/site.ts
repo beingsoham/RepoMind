@@ -14,6 +14,11 @@ export const SITE = {
   sourceCode: "",
   // Optional support link (GitHub Sponsors, Buy Me a Coffee, Ko-fi, UPI page…). Until it's set, the sidebar button opens Contact.
   support: "",
+  // UPI ID for the "Buy chai" QR (e.g. "yourname@okaxis"). Payments go straight to your bank, no gateway or fees.
+  // Tip: use an ID that doesn't contain your phone number, since it's shown publicly.
+  upiId: "",
+  // Name shown in the payer's UPI app.
+  upiName: "Soham",
   // Two-word label for the sidebar support button.
   supportLabel: "Buy chai",
 };
