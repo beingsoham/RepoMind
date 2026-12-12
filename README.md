@@ -113,7 +113,7 @@ test/              node:test suites, incl. attack tests and an MCP end-to-end te
 
 ## Logo
 
-The logo is a magnifier looking into a git branch: see inside any repository.
+The logo is the letter R drawn as a git graph: a trunk, a loop and a branch, with commits as dots.
 
 | File | Use |
 |---|---|
