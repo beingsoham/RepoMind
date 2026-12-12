@@ -104,3 +104,13 @@ test("oversized JSON body is rejected", async () => {
   const r = await request("POST", "/api/repo/open", { body: { input: "x".repeat(100_000) } });
   assert.equal(r.status, 413);
 });
+
+test("unknown routes get a JSON 404 that keeps the full CSP (vibe-check: base-uri, form-action)", async () => {
+  for (const url of ["/", "/no-such-page", "/.env"]) {
+    const r = await request("GET", url);
+    assert.equal(r.status, 404, url);
+    assert.deepEqual(r.body, { error: "Not found." });
+    const csp = String(r.headers["content-security-policy"]);
+    for (const d of ["base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", "object-src 'none'"]) assert.ok(csp.includes(d), `${url}: ${d} in ${csp}`);
+  }
+});

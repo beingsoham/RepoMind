@@ -220,6 +220,10 @@ if (process.env.NODE_ENV === "production") {
   app.get("/{*splat}", (_req, res) => res.sendFile(path.join(dist, "index.html")));
 }
 
+// Anything not matched above gets a JSON 404 that keeps the security headers (Express's default
+// 404 page replaces them with its own minimal CSP).
+app.use((_req, res) => res.status(404).json({ error: "Not found." }));
+
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
   // Express/body-parser errors carry their own 4xx status (413 too large, 400 bad JSON).
   const parserStatus = Number(err?.status ?? err?.statusCode);
@@ -229,7 +233,9 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     : 500;
   if (status === 500) console.error(err);
   // Never echo internal error details for unexpected failures.
-  res.status(status).json({ error: status === 500 ? "Unexpected server error." : err?.message ?? "Bad request" });
+  // Filesystem errors carry absolute server paths in their message, so they get a fixed text.
+  const message = status === 500 ? "Unexpected server error." : err?.code === "ENOENT" ? "Not found." : err?.message ?? "Bad request";
+  res.status(status).json({ error: message });
 });
 
 if (process.env.NODE_ENV !== "test") app.listen(PORT, HOST, async () => {
