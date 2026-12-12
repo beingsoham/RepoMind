@@ -5,6 +5,7 @@ import { Briefcase, Bug, Camera, Code2, Coffee, Keyboard, Lightbulb, Mail, Messa
 import { Layout } from "../components/Layout";
 import { Panel } from "../components/ui";
 import { CreditCard } from "../components/Credit";
+import { ChaiModal } from "../components/ChaiModal";
 import { api, useApi } from "../lib/api";
 import { PREF, usePref } from "../lib/prefs";
 import { useRepo } from "../lib/repo";
@@ -53,6 +54,7 @@ export function About() {
 }
 
 export function Contact() {
+  const [chai, setChai] = useState(false);
   const mail = (subject: string) => `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}`;
   const socials = [
     { show: SITE.linkedin, href: SITE.linkedin, icon: Briefcase, label: "LinkedIn" },
@@ -90,8 +92,10 @@ export function Contact() {
           ))}
         </div>
         <p className="mt-10 text-sm text-dim">
-          RepoMind is free.{SITE.support && <> If it helps you, you can <a href={SITE.support} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 font-bold text-ink underline underline-offset-2"><Coffee size={14} /> {SITE.supportLabel.toLowerCase()}</a>.</>} Read how your code is handled in the <Link to="/privacy" className="font-bold text-ink underline underline-offset-2">Privacy page</Link>.
+          RepoMind is free.{SITE.upiId ? <> If it helps you, you can <button onClick={() => setChai(true)} className="inline-flex items-center gap-1 font-bold text-ink underline underline-offset-2"><Coffee size={14} /> buy me a chai</button>.</>
+            : SITE.support && <> If it helps you, you can <a href={SITE.support} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 font-bold text-ink underline underline-offset-2"><Coffee size={14} /> buy me a chai</a>.</>} Read how your code is handled in the <Link to="/privacy" className="font-bold text-ink underline underline-offset-2">Privacy page</Link>.
         </p>
+        {chai && <ChaiModal onClose={() => setChai(false)} />}
       </div>
     </Layout>
   );

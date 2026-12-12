@@ -7,10 +7,8 @@ export const SITE = {
   fullName: "Soham Mokashi",
   role: "B.Tech student",
   email: "mokashisoham2007@gmail.com",
-  // TODO(Soham): paste your profile URLs, e.g. "https://www.linkedin.com/in/your-name"
-  linkedin: "",
-  // TODO(Soham): e.g. "https://www.instagram.com/your-handle"
-  instagram: "",
+  linkedin: "https://www.linkedin.com/in/soham-mokashi-b73b32297/",
+  instagram: "https://www.instagram.com/venomcoder/",
   github: "https://github.com/beingsoham",
   // Public link to the source code, once the repository is made public.
   sourceCode: "",
@@ -18,9 +16,9 @@ export const SITE = {
   support: "",
   // UPI ID for the "Buy chai" QR (e.g. "yourname@okaxis"). Payments go straight to your bank, no gateway or fees.
   // Tip: use an ID that doesn't contain your phone number, since it's shown publicly.
-  upiId: "",
+  upiId: "9209320757@superyes",
   // Name shown in the payer's UPI app.
-  upiName: "Soham",
+  upiName: "Soham Mokashi",
   // Two-word label for the sidebar support button.
   supportLabel: "Buy me chai",
 };
