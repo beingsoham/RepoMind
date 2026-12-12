@@ -3,8 +3,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import QRCode from "qrcode";
-import { Coffee, Copy, Check, Smartphone, X } from "lucide-react";
+import { Coffee, Copy, Check, Heart, Smartphone, X } from "lucide-react";
+import { setPref } from "../lib/prefs";
 import { SITE } from "../site";
+
+/** Set when a visitor says they paid; the sidebar then shows a small thank-you. Stored in this browser only. */
+export const CHAI_THANKED = "repomind:chai-thanked";
 
 const PRESETS = [
   { cups: 1, amount: 20 },
@@ -24,6 +28,7 @@ export function ChaiModal({ onClose }: { onClose: () => void }) {
   const [custom, setCustom] = useState("");
   const [qr, setQr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [paid, setPaid] = useState(false);
   const link = useMemo(() => upiLink(amount), [amount]);
 
   useEffect(() => {
@@ -55,12 +60,13 @@ export function ChaiModal({ onClose }: { onClose: () => void }) {
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#16140f] text-c-amber"><Coffee size={22} strokeWidth={2.4} /></span>
             <div>
-              <div className="text-xl font-black tracking-tight">Buy {SITE.author} a chai</div>
+              <div className="text-xl font-black tracking-tight">Buy me a chai</div>
               <div className="text-sm opacity-75">RepoMind is free. If it helped you, chip in any amount.</div>
             </div>
           </div>
         </div>
 
+        {paid ? <ThankYou amount={amount} onClose={onClose} /> : (
         <div className="space-y-5 p-6">
           <div className="grid grid-cols-4 gap-2">
             {PRESETS.map((p) => (
@@ -101,13 +107,39 @@ export function ChaiModal({ onClose }: { onClose: () => void }) {
             </div>
           </div>
 
-          <a href={link} className="flex h-12 items-center justify-center gap-2 rounded-xl bg-ink font-bold text-bg transition hover:opacity-90 md:hidden">
-            <Smartphone size={18} /> Open my UPI app
-          </a>
+          <div className="grid gap-2">
+            <a href={link} className="flex h-12 items-center justify-center gap-2 rounded-xl bg-ink font-bold text-bg transition hover:opacity-90 md:hidden">
+              <Smartphone size={18} /> Open my UPI app
+            </a>
+            <button onClick={() => { setPref(CHAI_THANKED, new Date().toISOString()); setPaid(true); }}
+              className="flex h-11 items-center justify-center gap-2 rounded-xl border border-c-amber/60 font-bold text-c-amber transition hover:bg-c-amber/10">
+              <Heart size={16} /> I've paid
+            </button>
+          </div>
           <p className="text-center text-[11px] text-faint">Goes straight to {SITE.author}'s bank account through UPI. No gateway, no fees, nothing stored by RepoMind. India only.</p>
         </div>
+        )}
       </div>
     </div>,
     document.body,
+  );
+}
+
+function ThankYou({ amount, onClose }: { amount: number | null; onClose: () => void }) {
+  return (
+    <div className="flex flex-col items-center px-6 pb-7 pt-8 text-center">
+      <div className="chai-cup relative mb-4">
+        <span className="chai-steam" /><span className="chai-steam" /><span className="chai-steam" />
+        <span className="flex h-20 w-20 items-center justify-center rounded-3xl bg-c-amber text-[#16140f] shadow-[inset_0_1px_0_rgb(255_255_255/.45),0_12px_30px_rgb(0_0_0/.25)]">
+          <Coffee size={40} strokeWidth={2.2} />
+        </span>
+      </div>
+      <div className="text-2xl font-black tracking-tight">Thank you! 🙏</div>
+      <p className="mt-2 max-w-xs text-sm leading-relaxed text-dim">
+        {amount ? `Your ₹${amount} chai` : "Your chai"} keeps RepoMind free and open source for everyone. It genuinely means a lot.
+      </p>
+      <p className="mt-3 font-semibold">— {SITE.fullName}</p>
+      <button onClick={onClose} className="mt-6 h-11 rounded-xl bg-ink px-8 font-bold text-bg transition hover:opacity-90">Back to RepoMind</button>
+    </div>
   );
 }

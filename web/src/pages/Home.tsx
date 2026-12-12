@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { CreditCard } from "../components/Credit";
 import { LayoutGrid, ShieldCheck, Cpu, WifiOff, EyeOff } from "lucide-react";
 import { Layout } from "../components/Layout";
 import { OpenRepo } from "../components/OpenRepo";
@@ -124,7 +125,10 @@ export function Home() {
             ))}
           </div>
         </section>
-        <footer className="mt-10 pb-6 text-center text-xs text-faint">RepoMind · MIT licensed · Made for developers who open unfamiliar repos</footer>
+        <footer className="mt-12 space-y-4 pb-8 text-center">
+          <CreditCard />
+          <div className="text-xs text-faint">RepoMind · MIT licensed · Made for developers who open unfamiliar repos</div>
+        </footer>
       </div>
     </Layout>
   );

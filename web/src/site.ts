@@ -4,6 +4,8 @@ export const SITE = {
   name: "RepoMind",
   tagline: "Every repo tool. One place.",
   author: "Soham",
+  fullName: "Soham Mokashi",
+  role: "B.Tech student",
   email: "mokashisoham2007@gmail.com",
   // TODO(Soham): paste your profile URLs, e.g. "https://www.linkedin.com/in/your-name"
   linkedin: "",
@@ -20,5 +22,5 @@ export const SITE = {
   // Name shown in the payer's UPI app.
   upiName: "Soham",
   // Two-word label for the sidebar support button.
-  supportLabel: "Buy chai",
+  supportLabel: "Buy me chai",
 };

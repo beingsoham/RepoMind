@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { Briefcase, Bug, Camera, Code2, Coffee, Keyboard, Lightbulb, Mail, MessageCircle, Monitor, Moon, ShieldCheck, Sparkles, Sun, Trash2, Zap } from "lucide-react";
 import { Layout } from "../components/Layout";
 import { Panel } from "../components/ui";
+import { CreditCard } from "../components/Credit";
 import { api, useApi } from "../lib/api";
 import { PREF, usePref } from "../lib/prefs";
 import { useRepo } from "../lib/repo";
@@ -37,7 +38,7 @@ export function About() {
           <p><b className="text-ink">Your code stays yours.</b> {info.data?.mode === "hosted"
             ? "This hosted version analyses public repositories you point it at, in a temporary folder that's deleted automatically. For private code, run RepoMind on your own computer."
             : "RepoMind runs on your computer. Nothing is uploaded, there's no account, and it never runs the code it analyses."}</p>
-          <p>Made by {SITE.author}. Free and open source (MIT).</p>
+          <p>Made by {SITE.fullName}, a {SITE.role}. Free and open source (MIT).</p>
         </div>
       </Panel>
       <div className="flex flex-wrap gap-2 text-sm">
@@ -45,6 +46,7 @@ export function About() {
         <Link to="/contact" className="rounded-lg border border-line px-4 py-2 font-semibold hover:bg-raised">Contact</Link>
         <Link to="/privacy" className="rounded-lg border border-line px-4 py-2 font-semibold hover:bg-raised">Privacy</Link>
       </div>
+      <CreditCard />
       {info.data && <p className="text-xs text-faint">Version {info.data.version} · {info.data.mode === "hosted" ? "hosted" : "running locally"}</p>}
     </Page>
   );
@@ -68,7 +70,7 @@ export function Contact() {
       <div className="mx-auto max-w-5xl px-6 py-10">
         <h1 className="text-6xl font-black tracking-[-0.06em]">Contact</h1>
         <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-dim">
-          RepoMind is built by {SITE.author} (<Link to="/about" className="font-semibold text-ink underline underline-offset-2">about RepoMind</Link>). The fastest way to reach me is by email{socials.length ? " or on the links below" : ""}.
+          RepoMind is built by {SITE.fullName}, a {SITE.role} (<Link to="/about" className="font-semibold text-ink underline underline-offset-2">about RepoMind</Link>). The fastest way to reach me is by email{socials.length ? " or on the links below" : ""}.
         </p>
         <hr className="my-8 border-line" />
         <div className="flex flex-wrap gap-4">

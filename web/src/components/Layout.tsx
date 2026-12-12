@@ -4,7 +4,9 @@ import { ChevronDown, ChevronRight, Clock, Coffee, FolderGit2, Home, LayoutGrid,
 import { SITE } from "../site";
 import { categories, toolsIn, toolById } from "../tools/registry";
 import { useRepo } from "../lib/repo";
-import { ChaiModal } from "./ChaiModal";
+import { CHAI_THANKED, ChaiModal } from "./ChaiModal";
+import { CreditLine } from "./Credit";
+import { usePref } from "../lib/prefs";
 import { CommandPalette } from "./CommandPalette";
 import { LiquidGlassToggle } from "./Glass";
 import { ThemeToggle } from "./ThemeToggle";
@@ -29,6 +31,7 @@ function Sidebar({ onSearch, collapsed }: { onSearch: () => void; collapsed: boo
   const { pathname } = useLocation();
   const { mode } = useRepo();
   const [chai, setChai] = useState(false);
+  const [thanked] = usePref(CHAI_THANKED);
   const activeTool = pathname.startsWith("/tools/") ? toolById(pathname.split("/")[2]) : undefined;
   const activeCat = activeTool?.category ?? categories.find((c) => pathname === `/${c.id}`)?.id;
   const [open, setOpen] = useState<string | null>(activeCat ?? null);
@@ -107,18 +110,20 @@ function Sidebar({ onSearch, collapsed }: { onSearch: () => void; collapsed: boo
           <Link to="/contact" className={supportCls}><Coffee size={17} strokeWidth={2.3} /> {SITE.supportLabel}</Link>
         )}
         {chai && <ChaiModal onClose={() => setChai(false)} />}
+        {thanked && <div className="text-center text-[11px] font-semibold text-c-amber">Thanks for the chai! 🙏</div>}
         <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 pt-1 text-xs font-medium text-dim">
           {[["/about", "About"], ["/contact", "Contact"], ["/privacy", "Privacy"], ["/settings", "Settings"]].map(([to, label]) => (
             <NavLink key={to} to={to} className={({ isActive }) => isActive ? "text-ink underline underline-offset-4" : "hover:text-ink"}>{label}</NavLink>
           ))}
         </div>
         <div className="text-center text-faint">{mode === "hosted" ? "Public repos · no account · no cloud AI" : "100% local · no account · no cloud AI"}</div>
+        <CreditLine />
       </div>
     </aside>
   );
 }
 
-const supportCls = "flex items-center gap-2.5 rounded-lg bg-c-amber px-4 py-2.5 text-[15px] font-bold text-[#16140f] shadow-[inset_0_1px_0_rgb(255_255_255/.4)] transition hover:brightness-105";
+const supportCls = "flex items-center justify-center gap-2.5 rounded-lg bg-c-amber px-4 py-2.5 text-[15px] font-bold text-[#16140f] shadow-[inset_0_1px_0_rgb(255_255_255/.4)] transition hover:brightness-105";
 
 function Topbar({ crumbs, onToggleSidebar }: { crumbs: ReactNode; onToggleSidebar: () => void }) {
   const { repo, mode } = useRepo();
