@@ -1,6 +1,7 @@
 import { Link } from "react-router";
+import { SITE } from "../site";
 import { CreditCard } from "../components/Credit";
-import { LayoutGrid, ShieldCheck, Cpu, WifiOff, EyeOff } from "lucide-react";
+import { LayoutGrid, ShieldCheck, Cpu, WifiOff, EyeOff, Star } from "lucide-react";
 import { Layout } from "../components/Layout";
 import { OpenRepo } from "../components/OpenRepo";
 import { GlassStage } from "../components/Glass";
@@ -127,7 +128,10 @@ export function Home() {
         </section>
         <footer className="mt-12 space-y-4 pb-8 text-center">
           <CreditCard />
-          <div className="text-xs text-faint">RepoMind · MIT licensed · Made for developers who open unfamiliar repos</div>
+          <div className="text-xs text-faint">
+            RepoMind · MIT licensed · Made for developers who open unfamiliar repos
+            {SITE.sourceCode && <> · <a href={SITE.sourceCode} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 font-semibold text-dim hover:text-ink"><Star size={12} className="text-c-amber" /> Star on GitHub</a></>}
+          </div>
         </footer>
       </div>
     </Layout>

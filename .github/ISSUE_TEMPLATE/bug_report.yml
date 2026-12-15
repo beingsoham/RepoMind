@@ -1,0 +1,27 @@
+name: Bug report
+description: Something in RepoMind is broken or wrong
+labels: [bug]
+body:
+  - type: input
+    id: tool
+    attributes:
+      label: Which tool?
+      placeholder: e.g. Blast Radius, API Routes, Setup Doctor
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How can we reproduce it?
+      description: A public repository that shows the problem helps a lot. Don't paste private code, secrets or .env files.
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: OS, Node version, browser

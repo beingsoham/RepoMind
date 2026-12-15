@@ -8,6 +8,13 @@
 <p align="center"><b>Every repo tool. One place.</b></p>
 
 <p align="center">
+  <a href="https://github.com/beingsoham/RepoMind/actions/workflows/ci.yml"><img src="https://github.com/beingsoham/RepoMind/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-34D058" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/runs-100%25%20local-67e8b0" alt="Runs 100% locally">
+  <img src="https://img.shields.io/badge/AI-not%20required-93a8ff" alt="No AI required">
+</p>
+
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-dark.png">
     <img src="docs/screenshots/home-light.png" alt="RepoMind home page: 25 repo tools in one place" width="900">
@@ -19,13 +26,17 @@ Open any codebase and understand it, run it, search it, change it safely and doc
 - **No AI guessing.** Every answer comes from reading the code, manifests and git history, and links to the exact file and line.
 - **Runs on your machine.** The local server binds to `127.0.0.1`. Nothing is uploaded, and there's no account.
 - **Never runs repo code.** RepoMind only reads files and runs fixed inspection commands.
-- **Also a website.** Host it for public repositories (see [DEPLOY.md](DEPLOY.md)).
+- **Can be self-hosted.** Put it online for public repositories if you like (see [DEPLOY.md](DEPLOY.md)).
 - **Works with your AI.** A built-in MCP server gives Claude Code, Cursor or VS Code 24 read-only RepoMind tools.
 - Free and open source (MIT).
 
 ## Quick start
 
+Needs [Node.js](https://nodejs.org) 22+ and git.
+
 ```bash
+git clone https://github.com/beingsoham/RepoMind.git
+cd RepoMind
 npm install
 npm run dev
 ```
@@ -61,7 +72,7 @@ claude mcp add repomind -- node /path/to/RepoMind/bin/repomind-mcp.mjs --repo /p
 
 The MCP server is read-only, fixed to one repository, can't read outside it, and never uses the network.
 
-## Host it as a website
+## Self-host it as a website (optional)
 
 ```bash
 cp .env.hosted.example .env.hosted   # set DOMAIN and REPOMIND_PUBLIC_HOSTS
@@ -120,6 +131,12 @@ The logo is the letter R drawn as a git graph: a trunk, a loop and a branch, wit
 | [`assets/repomind-logo.svg`](assets/repomind-logo.svg) | App icon / favicon |
 | [`assets/repomind-wordmark-dark.svg`](assets/repomind-wordmark-dark.svg) | Logo + name, for dark backgrounds |
 | [`assets/repomind-wordmark-light.svg`](assets/repomind-wordmark-light.svg) | Logo + name, for light backgrounds |
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md); security problems go through [SECURITY.md](SECURITY.md). New to the code? Open RepoMind on its own folder: **Good First Files** and **Codebase Tour** show where to start.
+
+If RepoMind saves you time, a ⭐ on GitHub helps other developers find it.
 
 Developed by **Soham Mokashi**, B.Tech student.
 

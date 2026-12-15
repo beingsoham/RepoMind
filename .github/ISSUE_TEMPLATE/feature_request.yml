@@ -1,0 +1,16 @@
+name: Tool idea or feature request
+description: Something you'd like RepoMind to do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: job
+    attributes:
+      label: What do you want to find out or do?
+      description: Describe the job, e.g. "see which env vars a service needs before deploying".
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?
+      description: Which site, tool or manual steps you use instead.

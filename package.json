@@ -1,9 +1,31 @@
 {
   "name": "repomind",
-  "version": "0.1.0",
+  "private": true,
+  "version": "0.2.0",
   "description": "Every repo tool you need, in one place. Runs fully on your machine.",
   "type": "module",
   "license": "MIT",
+  "author": "Soham Mokashi",
+  "homepage": "https://github.com/beingsoham/RepoMind#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/beingsoham/RepoMind.git"
+  },
+  "bugs": {
+    "url": "https://github.com/beingsoham/RepoMind/issues"
+  },
+  "keywords": [
+    "codebase",
+    "code-analysis",
+    "developer-tools",
+    "static-analysis",
+    "dependency-graph",
+    "architecture-diagram",
+    "git",
+    "mcp",
+    "onboarding",
+    "local-first"
+  ],
   "bin": {
     "repomind-mcp": "bin/repomind-mcp.mjs"
   },

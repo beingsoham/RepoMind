@@ -1,7 +1,7 @@
 // About, Contact, Privacy and Settings pages (the footer links, like jellykit's).
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
-import { Briefcase, Bug, Camera, Code2, Coffee, Keyboard, Lightbulb, Mail, MessageCircle, Monitor, Moon, ShieldCheck, Sparkles, Sun, Trash2, Zap } from "lucide-react";
+import { Briefcase, Bug, Camera, Code2, Coffee, Keyboard, Lightbulb, Mail, MessageCircle, Monitor, Moon, ShieldCheck, Sparkles, Star, Sun, Trash2, Zap } from "lucide-react";
 import { Layout } from "../components/Layout";
 import { Panel } from "../components/ui";
 import { CreditCard } from "../components/Credit";
@@ -39,13 +39,18 @@ export function About() {
           <p><b className="text-ink">Your code stays yours.</b> {info.data?.mode === "hosted"
             ? "This hosted version analyses public repositories you point it at, in a temporary folder that's deleted automatically. For private code, run RepoMind on your own computer."
             : "RepoMind runs on your computer. Nothing is uploaded, there's no account, and it never runs the code it analyses."}</p>
-          <p>Made by {SITE.fullName}, a {SITE.role}. Free and open source (MIT).</p>
+          <p>Made by {SITE.fullName}, a {SITE.role}. Free and open source (MIT){SITE.sourceCode && <>: the code is on <a href={SITE.sourceCode} target="_blank" rel="noreferrer noopener" className="font-semibold text-ink underline underline-offset-2">GitHub</a></>}.</p>
         </div>
       </Panel>
       <div className="flex flex-wrap gap-2 text-sm">
         <Link to="/tools" className="rounded-lg bg-ink px-4 py-2 font-semibold text-bg">Browse all tools</Link>
         <Link to="/contact" className="rounded-lg border border-line px-4 py-2 font-semibold hover:bg-raised">Contact</Link>
         <Link to="/privacy" className="rounded-lg border border-line px-4 py-2 font-semibold hover:bg-raised">Privacy</Link>
+        {SITE.sourceCode && (
+          <a href={SITE.sourceCode} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1.5 rounded-lg border border-line px-4 py-2 font-semibold hover:bg-raised">
+            <Star size={14} className="text-c-amber" /> Star on GitHub
+          </a>
+        )}
       </div>
       <CreditCard />
       {info.data && <p className="text-xs text-faint">Version {info.data.version} · {info.data.mode === "hosted" ? "hosted" : "running locally"}</p>}

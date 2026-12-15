@@ -10,8 +10,8 @@ export const SITE = {
   linkedin: "https://www.linkedin.com/in/soham-mokashi-b73b32297/",
   instagram: "https://www.instagram.com/venomcoder/",
   github: "https://github.com/beingsoham",
-  // Public link to the source code, once the repository is made public.
-  sourceCode: "",
+  // Public link to the source code.
+  sourceCode: "https://github.com/beingsoham/RepoMind",
   // Optional support link (GitHub Sponsors, Buy Me a Coffee, Ko-fi, UPI page…). Until it's set, the sidebar button opens Contact.
   support: "",
   // UPI ID for the "Buy chai" QR (e.g. "yourname@okaxis"). Payments go straight to your bank, no gateway or fees.

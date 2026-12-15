@@ -1,4 +1,6 @@
-# Deploying RepoMind as a website
+# Self-hosting RepoMind as a website (optional)
+
+Most people just run RepoMind on their own computer (see the README). This guide is for anyone who wants to put it online for others, analysing public repositories.
 
 RepoMind runs in two modes:
 
@@ -40,7 +42,6 @@ ssh you@your-server
 git clone https://github.com/beingsoham/RepoMind.git
 cd RepoMind
 ```
-(While the repository is private, either make it public first or log in with `gh auth login` on the server.)
 
 ### 3. Configure
 ```bash
