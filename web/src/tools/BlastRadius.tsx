@@ -47,7 +47,7 @@ function ResultView({ r }: { r: Result }) {
         )}
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <Panel title={`Affected files (${r.affected.length})`} right={<span className="text-xs text-faint">grouped by distance</span>}>
           {r.affected.length === 0 ? (
             <p className="p-4 text-sm text-dim">Nothing else imports {r.files.length > 1 ? "these files" : "this file"}.</p>

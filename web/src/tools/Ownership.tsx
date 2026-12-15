@@ -119,7 +119,7 @@ export function Ownership() {
         )}
       </Panel>
 
-      <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Panel
           title="Areas"
           right={

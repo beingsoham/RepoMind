@@ -79,7 +79,7 @@ export function Overview() {
         </Panel>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <Panel title="Tech stack" right={<span className="text-xs text-faint">click a source to see the evidence</span>}>
           {data.technologies.length === 0 ? (
             <p className="p-4 text-sm text-dim">No known manifests found.</p>

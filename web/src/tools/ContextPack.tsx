@@ -149,7 +149,7 @@ export function ContextPack() {
             {result.redactedLines > 0 ? ` ${result.redactedLines} line${result.redactedLines > 1 ? "s" : ""} flagged by the secret scan ${result.redactedLines > 1 ? "were" : "was"} replaced.` : " The secret scan flagged nothing in the included files."}
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-[1fr_1.6fr]">
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
             <Panel title={`Included files (${result.files.length})`} right={result.skipped.length > 0 && (
               <button onClick={() => setShowSkipped(!showSkipped)} className="text-xs text-accent hover:underline">{showSkipped ? "hide" : "show"} {result.skipped.length} skipped</button>
             )}>
