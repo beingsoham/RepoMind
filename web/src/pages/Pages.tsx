@@ -32,6 +32,7 @@ import { CodebaseTour } from "../tools/CodebaseTour";
 import { GoodFirstFiles } from "../tools/GoodFirstFiles";
 import { DocsDrift } from "../tools/DocsDrift";
 import { HtmlReport } from "../tools/HtmlReport";
+import { ApiReverseBuilder } from "../tools/ApiReverseBuilder";
 
 const IMPLEMENTATIONS: Record<string, ComponentType> = {
   overview: Overview,
@@ -47,6 +48,7 @@ const IMPLEMENTATIONS: Record<string, ComponentType> = {
   "dead-code": DeadCode,
   "arch-diff": ArchDiff,
   routes: ApiRoutes,
+  "api-reverse-builder": ApiReverseBuilder,
   secrets: SecretsScan,
   vulns: VulnDeps,
   "mcp-server": McpServer,
@@ -176,7 +178,7 @@ export function ToolPage() {
         <div className="min-h-0 flex-1 overflow-y-auto">
           {!ready ? <Loading label="Connecting…" /> : tool.status === "soon" || !Impl ? (
             <ComingSoon tool={tool} related={related} />
-          ) : !repo && !(mode === "hosted" && tool.id === "mcp-server") ? (
+          ) : !repo && !tool.noRepo && !(mode === "hosted" && tool.id === "mcp-server") ? (
             <div className="mx-auto max-w-xl px-6 py-16">
               <p className="mb-4 text-center text-dim">Open a repo to use <b className="text-ink">{tool.name}</b>.</p>
               <OpenRepo />

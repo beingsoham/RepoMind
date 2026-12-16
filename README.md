@@ -21,7 +21,7 @@
   </picture>
 </p>
 
-Open any codebase and understand it, run it, search it, change it safely and document it, without jumping between ten different sites. 25 tools, one interface.
+Open any codebase and understand it, run it, search it, change it safely and document it, without jumping between ten different sites. 26 tools, one interface.
 
 - **No AI guessing.** Every answer comes from reading the code, manifests and git history, and links to the exact file and line.
 - **Runs on your machine.** The local server binds to `127.0.0.1`. Nothing is uploaded, and there's no account.
@@ -48,19 +48,29 @@ Optional extras (RepoMind tells you when one is missing):
 [gitleaks](https://github.com/gitleaks/gitleaks) for secret scanning,
 [osv-scanner](https://github.com/google/osv-scanner) for vulnerable dependencies.
 
-## The 25 tools
+## The 26 tools
 
 | Category | Tools |
 |---|---|
 | **Understand** | Repo Overview · File Explorer · Codebase Tour (exports to VS Code CodeTour) · Data Model (Prisma, SQL, Django, SQLAlchemy, Mongoose, TypeORM, Drizzle) |
 | **Run & Setup** | Setup Doctor (checks your machine, exact run steps) · Env Var Map |
 | **Search** | Code Search (ripgrep) · Symbol Explorer (JS/TS, Python, Go, Rust, Java, Kotlin) |
-| **Architecture** | Dependency Graph · Architecture Diagram · API Routes (Express, Fastify, NestJS, Next.js, FastAPI, Flask, Django, Gin, Axum and more) |
+| **Architecture** | Dependency Graph · Architecture Diagram · API Routes (Express, Fastify, NestJS, Next.js, FastAPI, Flask, Django, Gin, Axum and more) · API Reverse Builder (browser capture → OpenAPI, TypeScript client, Postman, cURL) |
 | **Change Safely** | Blast Radius (what breaks + which tests to run) · Co-change Map · Architecture Diff · Dead Code |
 | **History** | Ownership (bus factor, who to ask) · Hotspots |
 | **Contribute** | Good First Files · Docs Drift Check |
 | **Security** | Secrets Scan (gitleaks, values always redacted) · Vulnerable Dependencies (osv-scanner, offline by default) |
 | **Export** | Context Pack (for any AI chat, secrets stripped) · Docs Generator (README, ARCHITECTURE, SETUP, API) · HTML Report (one offline, script-free file) · MCP Server |
+
+## API Reverse Builder
+
+Drop in a **HAR file** (DevTools → Network → *Save all as HAR with content*) and get, in your browser:
+
+- an **OpenAPI 3.1** spec (YAML or JSON), with path parameters (`/books/{bookId}`), query parameters, request and response schemas, and auth schemes
+- **TypeScript types** and a typed `fetch` **client**
+- a **Postman** collection, **cURL** commands and Markdown docs
+
+It's deterministic (no AI) and private: the file is read in the browser tab and never uploaded, tokens, cookies and passwords are never copied into the output, and example values are redacted. Use it on APIs you own, public ones, or ones you have permission to study. Try the built-in sample to see it work.
 
 ## Use it from your AI coding tool (MCP)
 

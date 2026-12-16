@@ -25,7 +25,7 @@ const PARAM = /(:[\w]+\??|\{[^}]+\}|<[^>]+>|\[[^\]]+\]|\*\w*)/g;
 const isParam = (s: string) => /^(:|\{|<|\[|\*)/.test(s);
 
 /** Solid method chip, like the icon tiles. */
-function Method({ m, size = "sm", onClick, active }: { m: string; size?: "sm" | "lg"; onClick?: () => void; active?: boolean }) {
+export function Method({ m, size = "sm", onClick, active }: { m: string; size?: "sm" | "lg"; onClick?: () => void; active?: boolean }) {
   const cls = `inline-flex shrink-0 items-center justify-center rounded-md font-mono font-extrabold tracking-wide ${size === "lg" ? "h-8 px-3 text-sm" : "h-[22px] min-w-[52px] px-1.5 text-[10.5px]"}`;
   const style = {
     background: colorOf(m), color: "#141519",
@@ -37,7 +37,7 @@ function Method({ m, size = "sm", onClick, active }: { m: string; size?: "sm" | 
 }
 
 /** Path with :id / {id} / <id> / [id] / * shown as amber chips. */
-function PathText({ p, className = "" }: { p: string; className?: string }) {
+export function PathText({ p, className = "" }: { p: string; className?: string }) {
   return (
     <span className={`font-mono ${className}`}>
       {p.split(PARAM).filter(Boolean).map((part, i) => isParam(part)

@@ -3,7 +3,7 @@
 import {
   Compass, FolderTree, Route, Database, Network, Boxes, Waypoints, Braces,
   Stethoscope, KeyRound, Search, Radar, GitCompareArrows, Link2, Scissors,
-  Users, Flame, Sprout, FileWarning, ShieldAlert, Bug, Package, FileText, FileCode2, Plug,
+  Users, Flame, Sprout, FileWarning, ShieldAlert, Bug, Package, FileText, FileCode2, FileJson, Plug,
   type LucideIcon,
 } from "lucide-react";
 
@@ -27,6 +27,8 @@ export interface Tool {
   status: ToolStatus;
   featured?: boolean;
   keywords?: string;
+  /** The tool works without an open repository (its input is a file you give it). */
+  noRepo?: boolean;
 }
 
 export const categories: Category[] = [
@@ -71,6 +73,8 @@ export const tools: Tool[] = [
     description: "Interactive diagram of how folders depend on each other. Export as Mermaid.", keywords: "mermaid layers components" },
   { id: "routes", name: "API Routes", category: "architecture", icon: Route, status: "ready", featured: true,
     description: "Every HTTP endpoint with method, path and handler, across 15+ frameworks.", keywords: "endpoints express fastapi rest" },
+  { id: "api-reverse-builder", name: "API Reverse Builder", category: "architecture", icon: FileJson, status: "ready", featured: true, noRepo: true,
+    description: "Drop in a browser capture (HAR) and get an OpenAPI spec, TypeScript types and client, Postman collection and cURL. Runs in your browser.", keywords: "har openapi swagger reverse engineer postman client network capture mitm" },
 
   // Change safely
   { id: "blast-radius", name: "Blast Radius", category: "change", icon: Radar, status: "ready", featured: true,
