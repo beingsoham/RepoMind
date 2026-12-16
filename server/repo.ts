@@ -9,7 +9,19 @@ import os from "node:os";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { CONFIG } from "./config.ts";
 
-const run = promisify(execFile);
+const execFileP = promisify(execFile);
+
+/**
+ * Settings that make git run a command named in a repository's own .git/config (for example `core.fsmonitor`
+ * runs on `git status`) are switched off for every git call. Without this, opening a folder that came with a
+ * hostile .git directory (an unzipped "project") would run code, which RepoMind promises never to do.
+ */
+const GIT_SAFETY = [
+  "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "diff.external=", "-c", "core.pager=cat",
+  "-c", "credential.helper=", "-c", "core.askPass=", "-c", "core.editor=true",
+];
+const run = ((file: string, args?: readonly string[] | null, options?: unknown) =>
+  (file === "git" ? (execFileP as any)(file, [...GIT_SAFETY, ...(args ?? [])], options) : (execFileP as any)(file, args, options))) as typeof execFileP;
 
 export const DATA_DIR = process.env.REPOMIND_DATA_DIR ?? path.join(os.homedir(), ".repomind");
 const CLONE_DIR = path.join(DATA_DIR, "repos");

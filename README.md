@@ -21,13 +21,13 @@
   </picture>
 </p>
 
-Open any codebase and understand it, run it, search it, change it safely and document it, without jumping between ten different sites. 27 tools, one interface.
+Open any codebase and understand it, run it, search it, change it safely and document it, without jumping between ten different sites. 28 tools, one interface.
 
 - **No AI guessing.** Every answer comes from reading the code, manifests and git history, and links to the exact file and line.
 - **Runs on your machine.** The local server binds to `127.0.0.1`. Nothing is uploaded, and there's no account.
 - **Never runs repo code.** RepoMind only reads files and runs fixed inspection commands.
 - **Can be self-hosted.** Put it online for public repositories if you like (see [DEPLOY.md](DEPLOY.md)).
-- **Works with your AI.** A built-in MCP server gives Claude Code, Cursor or VS Code 25 read-only RepoMind tools.
+- **Works with your AI.** A built-in MCP server gives Claude Code, Cursor or VS Code 26 read-only RepoMind tools.
 - Free and open source (MIT).
 
 ## Quick start
@@ -48,7 +48,7 @@ Optional extras (RepoMind tells you when one is missing):
 [gitleaks](https://github.com/gitleaks/gitleaks) for secret scanning,
 [osv-scanner](https://github.com/google/osv-scanner) for vulnerable dependencies.
 
-## The 27 tools
+## The 28 tools
 
 | Category | Tools |
 |---|---|
@@ -59,8 +59,22 @@ Optional extras (RepoMind tells you when one is missing):
 | **Change Safely** | Blast Radius (what breaks + which tests to run) · Co-change Map · Architecture Diff · Dead Code · Test Gap Finder (risky files no test covers, with a test skeleton) |
 | **History** | Ownership (bus factor, who to ask) · Hotspots |
 | **Contribute** | Good First Files · Docs Drift Check |
-| **Security** | Secrets Scan (gitleaks, values always redacted) · Vulnerable Dependencies (osv-scanner, offline by default) |
+| **Security** | Repo Trust Check (is this repo safe to open and run?) · Secrets Scan (gitleaks, values always redacted) · Vulnerable Dependencies (osv-scanner, offline by default) |
 | **Export** | Context Pack (for any AI chat, secrets stripped) · Docs Generator (README, ARCHITECTURE, SETUP, API) · HTML Report (one offline, script-free file) · MCP Server |
+
+## Repo Trust Check
+
+Before you open or run someone else's repository (a take-home test, a GitHub project you found), run **Security → Repo Trust Check**. It reads the files, never runs them, and looks for the tricks used in fake job-test repos and supply-chain attacks:
+
+- code that runs on `npm install`, `pip install` or `cargo build`, and **VS Code tasks that run when you open the folder**
+- hidden, obfuscated or downloaded code that gets executed, and invisible Unicode ("Trojan Source")
+- reading browser data, SSH keys or crypto wallets, and sending secrets to webhooks
+- reverse shells, startup persistence, crypto miners and destructive commands
+- programs disguised as images, committed binaries, symlinks to outside the repo
+- look-alike dependency names, odd lockfile hosts and known-malicious packages (OSV)
+- hooks and instructions aimed at AI coding tools (Claude settings, MCP servers, rules files)
+
+Each finding shows the file and line, why it matters and what to do, and the page ends with a safer way to open the repo. "Nothing alarming found" is **not** a guarantee of safety: it's a static check of common attacks.
 
 ## API Reverse Builder
 
@@ -130,6 +144,7 @@ test/              node:test suites, incl. attack tests and an MCP end-to-end te
 - Local server listens on `127.0.0.1` only. Host/Origin checks block DNS rebinding and cross-site requests. Writes must be JSON.
 - Repository paths can't escape the repo, including through symlinks.
 - Repository text is untrusted: the UI never injects HTML, the Markdown preview builds elements directly, and the HTML report has a no-script CSP.
+- Every `git` command RepoMind runs has `core.fsmonitor`, hooks, external diff drivers and credential helpers switched off, so a hostile `.git/config` in a folder you open can't run code.
 - Every push runs Semgrep, gitleaks, osv-scanner and npm audit in CI, plus the test suite.
 
 ## Logo

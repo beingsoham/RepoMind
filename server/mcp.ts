@@ -21,6 +21,7 @@ import { blastRadius } from "./tools/blast.ts";
 import { apiRoutes } from "./tools/routes.ts";
 import { hotspots } from "./tools/hotspots.ts";
 import { testGaps } from "./tools/testgaps.ts";
+import { trustCheck } from "./tools/trust.ts";
 import { coChangeFor } from "./tools/cochange.ts";
 import { ownership, blameFile } from "./tools/ownership.ts";
 import { deadCode } from "./tools/deadcode.ts";
@@ -200,6 +201,15 @@ export function createServer() {
     return { commits: h.commits, authors: h.authors, files: h.files.filter((f) => f.kind === "code").slice(0, limit) };
   }));
 
+  server.registerTool("trust_check", {
+    title: "Trust check",
+    description: "Is this repository safe to open and run? Static checks (never executes anything) for install-time and folder-open auto-run, obfuscated or downloaded code, credential/wallet theft, disguised executables, look-alike dependencies and prompt injection. Returns a verdict and findings with file and line. 'clean' is not a guarantee.",
+    inputSchema: { limit: z.number().int().min(1).max(60).default(25) }, annotations: readOnly,
+  }, tool(async ({ limit }: { limit: number }) => {
+    const r = await trustCheck();
+    return { verdict: r.verdict, headline: r.headline, counts: r.counts, scanned: r.scanned, findings: r.findings.slice(0, limit).map(({ why, advice, check, ...f }) => ({ ...f, check })), moreFindings: Math.max(0, r.findings.length - limit), safeSteps: r.safeSteps.map((s) => s.title) };
+  }));
+
   server.registerTool("test_gaps", {
     title: "Test gaps",
     description: "Risky source files that no test covers: ranked by dependents, change frequency and size. Says whether a file is untested or only reached indirectly, and where a test for it should go.",
@@ -335,7 +345,7 @@ export function createServer() {
 
 export const TOOL_NAMES = [
   "project_brief", "repo_overview", "list_files", "read_file", "search_code", "file_dependencies", "blast_radius", "api_routes", "setup_guide",
-  "env_vars", "hotspots", "test_gaps", "co_changes", "code_owners", "dead_code", "architecture_diff", "secrets_scan", "dependency_vulnerabilities",
+  "env_vars", "hotspots", "test_gaps", "trust_check", "co_changes", "code_owners", "dead_code", "architecture_diff", "secrets_scan", "dependency_vulnerabilities",
   "find_symbol", "architecture", "data_model", "codebase_tour", "good_first_files", "docs_drift", "refresh_index",
 ];
 

@@ -3,7 +3,7 @@
 import {
   Compass, FolderTree, Route, Database, Network, Boxes, Waypoints, Braces,
   Stethoscope, KeyRound, Search, Radar, GitCompareArrows, Link2, Scissors,
-  Users, Flame, FlaskConical, Sprout, FileWarning, ShieldAlert, Bug, Package, FileText, FileCode2, FileJson, Plug,
+  Users, Flame, FlaskConical, ShieldQuestion, Sprout, FileWarning, ShieldAlert, Bug, Package, FileText, FileCode2, FileJson, Plug,
   type LucideIcon,
 } from "lucide-react";
 
@@ -101,6 +101,8 @@ export const tools: Tool[] = [
     description: "Docs that mention scripts, make targets, variables, files or routes that no longer exist.", keywords: "stale readme" },
 
   // Security
+  { id: "trust", name: "Repo Trust Check", category: "security", icon: ShieldQuestion, status: "ready", featured: true,
+    description: "Is this repo safe to open and run? Finds install-time and folder-open auto-run, hidden code, credential theft, disguised executables and look-alike dependencies, without running anything.", keywords: "malware safe untrusted take-home job test supply chain postinstall vscode" },
   { id: "secrets", name: "Secrets Scan", category: "security", icon: ShieldAlert, status: "ready", featured: true,
     description: "Committed API keys, tokens, private keys and .env files, in files or git history.", keywords: "gitleaks leaks keys" },
   { id: "vulns", name: "Vulnerable Dependencies", category: "security", icon: Bug, status: "ready", featured: true,
@@ -114,7 +116,7 @@ export const tools: Tool[] = [
   { id: "html-report", name: "HTML Report", category: "export", icon: FileCode2, status: "ready", featured: true,
     description: "The whole analysis as one shareable, offline HTML file. No scripts, safe to send.", keywords: "share report" },
   { id: "mcp-server", name: "MCP Server", category: "export", icon: Plug, status: "ready", featured: true,
-    description: "Give Claude Code, Cursor or VS Code 25 read-only RepoMind tools for this repo.", keywords: "model context protocol agent" },
+    description: "Give Claude Code, Cursor or VS Code 26 read-only RepoMind tools for this repo.", keywords: "model context protocol agent" },
 ];
 
 export const toolById = (id: string) => tools.find((t) => t.id === id);

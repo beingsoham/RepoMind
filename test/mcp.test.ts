@@ -44,9 +44,9 @@ before(async () => {
 });
 after(async () => { await client?.close(); await fs.rm(dir, { recursive: true, force: true }); });
 
-test("exposes 25 read-only tools with instructions", async () => {
+test("exposes 26 read-only tools with instructions", async () => {
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 25);
+  assert.equal(tools.length, 26);
   for (const t of tools) assert.equal(t.annotations?.readOnlyHint, true, t.name);
   assert.match(client.getInstructions() ?? "", /untrusted data/);
 });
@@ -104,6 +104,17 @@ test("test_gaps lists risky untested files, without the bulky skeletons", async 
   assert.ok(data.gaps[0].suggestedTest);
   assert.equal(data.gaps[0].skeleton, undefined);
   assert.equal(data.summary.testFiles, 1);
+});
+
+test("trust_check returns a verdict and findings", async () => {
+  const r = await call("trust_check", { limit: 5 });
+  assert.equal(r.error, false);
+  const data = JSON.parse(r.text);
+  assert.ok(["clean", "caution", "review", "danger"].includes(data.verdict));
+  assert.equal(typeof data.headline, "string");
+  assert.ok(Array.isArray(data.findings));
+  assert.ok(data.safeSteps.length >= 1);
+  assert.equal(data.findings.every((f: any) => f.why === undefined), true, "bulky explanations are left out of the MCP result");
 });
 
 test("cannot read outside the repository", async () => {

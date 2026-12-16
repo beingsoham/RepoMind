@@ -12,6 +12,7 @@ import { dependencyGraph, dependentsOf } from "./tools/graph.ts";
 import { blastRadius, changedFiles } from "./tools/blast.ts";
 import { hotspots } from "./tools/hotspots.ts";
 import { testGaps } from "./tools/testgaps.ts";
+import { trustCheck } from "./tools/trust.ts";
 import { coChange, coChangeFor } from "./tools/cochange.ts";
 import { ownership, blameFile } from "./tools/ownership.ts";
 import { deadCode } from "./tools/deadcode.ts";
@@ -143,6 +144,7 @@ const windowParam = (req: Request): Window => {
 };
 app.get("/api/tools/hotspots", wrap(async (req) => hotspots(windowParam(req))));
 app.get("/api/tools/testgaps", wrap(async (req) => testGaps(windowParam(req))));
+app.get("/api/tools/trust", wrap(async () => trustCheck()));
 app.get("/api/tools/cochange", wrap(async (req) => coChange(windowParam(req))));
 app.get("/api/tools/cochange/file", wrap(async (req) => coChangeFor(String(req.query.path ?? ""), windowParam(req))));
 

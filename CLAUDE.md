@@ -7,6 +7,7 @@ Read this before changing code. The project notes come first; the security rules
 
 - **Never run the analysed repository's code.** RepoMind only reads files and runs fixed inspection commands (git, ripgrep, gitleaks, osv-scanner). No installs, builds or scripts of the target repo, in either mode.
 - **Two modes.** Local (default) binds to `127.0.0.1` and opens folders on this machine. Hosted (`REPOMIND_MODE=hosted`) is a public website: public repos on allow-listed git hosts only, per-visitor sessions, rate limits. Settings live in `server/config.ts`.
+- **Run git only through `run()` in `server/repo.ts`.** It adds settings that stop a repository's own `.git/config` from running commands (fsmonitor, hooks, external diff). Never call `execFile("git", …)` directly.
 - **Repository text is untrusted.** Never inject it as HTML. Paths go through `safePath` in `server/repo.ts`.
 - **Security headers live in `server/security.ts`** (helmet). Deliberate differences from the generic rules below:
   - `Referrer-Policy: no-referrer` is used. It is stricter than `strict-origin-when-cross-origin`; keep it.
