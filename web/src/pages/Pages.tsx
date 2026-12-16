@@ -33,6 +33,7 @@ import { GoodFirstFiles } from "../tools/GoodFirstFiles";
 import { DocsDrift } from "../tools/DocsDrift";
 import { HtmlReport } from "../tools/HtmlReport";
 import { ApiReverseBuilder } from "../tools/ApiReverseBuilder";
+import { TestGaps } from "../tools/TestGaps";
 
 const IMPLEMENTATIONS: Record<string, ComponentType> = {
   overview: Overview,
@@ -49,6 +50,7 @@ const IMPLEMENTATIONS: Record<string, ComponentType> = {
   "arch-diff": ArchDiff,
   routes: ApiRoutes,
   "api-reverse-builder": ApiReverseBuilder,
+  "test-gaps": TestGaps,
   secrets: SecretsScan,
   vulns: VulnDeps,
   "mcp-server": McpServer,

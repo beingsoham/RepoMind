@@ -31,17 +31,32 @@ export interface BlastResult {
 
 const CO_CHANGE_MIN_CONFIDENCE = 50;
 
-/** Test files that cover `file` by convention, even without an import edge (e.g. Go same-package tests). */
+const testStem = (t: string) => path.posix.basename(t, path.posix.extname(t)).replace(/\.(test|spec|e2e)$/, "").replace(/^test_/, "").replace(/_test$/, "");
+
+/** Fast lookup of the test files that cover a file by convention, even without an import edge (e.g. Go same-package tests). */
+export function conventionIndex(allFiles: string[]): (file: string) => string[] {
+  const byStem = new Map<string, string[]>();
+  const goByDir = new Map<string, string[]>();
+  for (const t of allFiles) {
+    if (!isTestFile(t)) continue;
+    const stem = testStem(t);
+    byStem.set(stem, [...(byStem.get(stem) ?? []), t]);
+    if (t.endsWith("_test.go")) {
+      const d = path.posix.dirname(t);
+      goByDir.set(d, [...(goByDir.get(d) ?? []), t]);
+    }
+  }
+  return (file) => {
+    const ext = path.posix.extname(file);
+    if (ext === ".go") return goByDir.get(path.posix.dirname(file)) ?? []; // Go tests cover their whole package
+    const stem = path.posix.basename(file, ext).replace(/\.(test|spec)$/, "");
+    return (byStem.get(stem) ?? []).filter((t) => t !== file);
+  };
+}
+
+/** Test files that cover `file` by convention. */
 export function conventionTests(file: string, allFiles: string[]): string[] {
-  const dir = path.posix.dirname(file);
-  const ext = path.posix.extname(file);
-  const stem = path.posix.basename(file, ext).replace(/\.(test|spec)$/, "");
-  return allFiles.filter((t) => {
-    if (t === file || !isTestFile(t)) return false;
-    const tStem = path.posix.basename(t, path.posix.extname(t)).replace(/\.(test|spec|e2e)$/, "").replace(/^test_/, "").replace(/_test$/, "");
-    if (ext === ".go") return t.endsWith("_test.go") && path.posix.dirname(t) === dir; // Go tests cover their whole package
-    return tStem === stem;
-  });
+  return conventionIndex(allFiles)(file);
 }
 
 async function testCommand(tests: string[], hasInlineRustTests = false): Promise<string | null> {

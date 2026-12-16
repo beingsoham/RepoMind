@@ -21,13 +21,13 @@
   </picture>
 </p>
 
-Open any codebase and understand it, run it, search it, change it safely and document it, without jumping between ten different sites. 26 tools, one interface.
+Open any codebase and understand it, run it, search it, change it safely and document it, without jumping between ten different sites. 27 tools, one interface.
 
 - **No AI guessing.** Every answer comes from reading the code, manifests and git history, and links to the exact file and line.
 - **Runs on your machine.** The local server binds to `127.0.0.1`. Nothing is uploaded, and there's no account.
 - **Never runs repo code.** RepoMind only reads files and runs fixed inspection commands.
 - **Can be self-hosted.** Put it online for public repositories if you like (see [DEPLOY.md](DEPLOY.md)).
-- **Works with your AI.** A built-in MCP server gives Claude Code, Cursor or VS Code 24 read-only RepoMind tools.
+- **Works with your AI.** A built-in MCP server gives Claude Code, Cursor or VS Code 25 read-only RepoMind tools.
 - Free and open source (MIT).
 
 ## Quick start
@@ -48,7 +48,7 @@ Optional extras (RepoMind tells you when one is missing):
 [gitleaks](https://github.com/gitleaks/gitleaks) for secret scanning,
 [osv-scanner](https://github.com/google/osv-scanner) for vulnerable dependencies.
 
-## The 26 tools
+## The 27 tools
 
 | Category | Tools |
 |---|---|
@@ -56,7 +56,7 @@ Optional extras (RepoMind tells you when one is missing):
 | **Run & Setup** | Setup Doctor (checks your machine, exact run steps) · Env Var Map |
 | **Search** | Code Search (ripgrep) · Symbol Explorer (JS/TS, Python, Go, Rust, Java, Kotlin) |
 | **Architecture** | Dependency Graph · Architecture Diagram · API Routes (Express, Fastify, NestJS, Next.js, FastAPI, Flask, Django, Gin, Axum and more) · API Reverse Builder (browser capture → OpenAPI, TypeScript client, Postman, cURL) |
-| **Change Safely** | Blast Radius (what breaks + which tests to run) · Co-change Map · Architecture Diff · Dead Code |
+| **Change Safely** | Blast Radius (what breaks + which tests to run) · Co-change Map · Architecture Diff · Dead Code · Test Gap Finder (risky files no test covers, with a test skeleton) |
 | **History** | Ownership (bus factor, who to ask) · Hotspots |
 | **Contribute** | Good First Files · Docs Drift Check |
 | **Security** | Secrets Scan (gitleaks, values always redacted) · Vulnerable Dependencies (osv-scanner, offline by default) |

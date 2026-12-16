@@ -20,6 +20,7 @@ import { dependencyGraph, dependentsOf } from "./tools/graph.ts";
 import { blastRadius } from "./tools/blast.ts";
 import { apiRoutes } from "./tools/routes.ts";
 import { hotspots } from "./tools/hotspots.ts";
+import { testGaps } from "./tools/testgaps.ts";
 import { coChangeFor } from "./tools/cochange.ts";
 import { ownership, blameFile } from "./tools/ownership.ts";
 import { deadCode } from "./tools/deadcode.ts";
@@ -199,6 +200,19 @@ export function createServer() {
     return { commits: h.commits, authors: h.authors, files: h.files.filter((f) => f.kind === "code").slice(0, limit) };
   }));
 
+  server.registerTool("test_gaps", {
+    title: "Test gaps",
+    description: "Risky source files that no test covers: ranked by dependents, change frequency and size. Says whether a file is untested or only reached indirectly, and where a test for it should go.",
+    inputSchema: { window: WINDOW, limit: z.number().int().min(1).max(50).default(15), includeUi: z.boolean().default(false) }, annotations: readOnly,
+  }, tool(async ({ window, limit, includeUi }: { window: "90d" | "1y" | "all"; limit: number; includeUi: boolean }) => {
+    const r = await testGaps(window);
+    return {
+      summary: r.summary, frameworks: r.frameworks,
+      gaps: r.gaps.filter((g) => includeUi || g.kind === "code").slice(0, limit)
+        .map(({ skeleton, testedBy, kind, ...g }) => ({ ...g, reachedBy: testedBy })),
+    };
+  }));
+
   server.registerTool("co_changes", {
     title: "Co-changes",
     description: "Files that are usually committed together with the given file, including 'hidden' coupling with no import link.",
@@ -321,7 +335,7 @@ export function createServer() {
 
 export const TOOL_NAMES = [
   "project_brief", "repo_overview", "list_files", "read_file", "search_code", "file_dependencies", "blast_radius", "api_routes", "setup_guide",
-  "env_vars", "hotspots", "co_changes", "code_owners", "dead_code", "architecture_diff", "secrets_scan", "dependency_vulnerabilities",
+  "env_vars", "hotspots", "test_gaps", "co_changes", "code_owners", "dead_code", "architecture_diff", "secrets_scan", "dependency_vulnerabilities",
   "find_symbol", "architecture", "data_model", "codebase_tour", "good_first_files", "docs_drift", "refresh_index",
 ];
 

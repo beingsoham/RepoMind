@@ -44,9 +44,9 @@ before(async () => {
 });
 after(async () => { await client?.close(); await fs.rm(dir, { recursive: true, force: true }); });
 
-test("exposes 24 read-only tools with instructions", async () => {
+test("exposes 25 read-only tools with instructions", async () => {
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 24);
+  assert.equal(tools.length, 25);
   for (const t of tools) assert.equal(t.annotations?.readOnlyHint, true, t.name);
   assert.match(client.getInstructions() ?? "", /untrusted data/);
 });
@@ -92,6 +92,18 @@ test("new analysis tools answer over MCP", async () => {
   assert.equal((await call("data_model")).error, false);
   assert.equal((await call("good_first_files")).error, false);
   assert.equal((await call("docs_drift")).error, false);
+});
+
+test("test_gaps lists risky untested files, without the bulky skeletons", async () => {
+  const r = await call("test_gaps", { limit: 5 });
+  assert.equal(r.error, false);
+  const data = JSON.parse(r.text);
+  // lib/math.js is named after lib/math.test.js, so it is covered; server.js is not
+  assert.deepEqual(data.gaps.map((g: any) => g.path), ["server.js"]);
+  assert.equal(data.gaps[0].coverage, "none");
+  assert.ok(data.gaps[0].suggestedTest);
+  assert.equal(data.gaps[0].skeleton, undefined);
+  assert.equal(data.summary.testFiles, 1);
 });
 
 test("cannot read outside the repository", async () => {

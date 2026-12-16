@@ -3,7 +3,7 @@
 import {
   Compass, FolderTree, Route, Database, Network, Boxes, Waypoints, Braces,
   Stethoscope, KeyRound, Search, Radar, GitCompareArrows, Link2, Scissors,
-  Users, Flame, Sprout, FileWarning, ShieldAlert, Bug, Package, FileText, FileCode2, FileJson, Plug,
+  Users, Flame, FlaskConical, Sprout, FileWarning, ShieldAlert, Bug, Package, FileText, FileCode2, FileJson, Plug,
   type LucideIcon,
 } from "lucide-react";
 
@@ -85,6 +85,8 @@ export const tools: Tool[] = [
     description: "New imports, cycles, packages, stack and env vars between two versions.", keywords: "compare commits" },
   { id: "dead-code", name: "Dead Code", category: "change", icon: Scissors, status: "ready",
     description: "Unreachable files, exports nothing imports, and unused packages.", keywords: "unused exports knip" },
+  { id: "test-gaps", name: "Test Gap Finder", category: "change", icon: FlaskConical, status: "ready", featured: true,
+    description: "Risky files that no test covers: ranked by dependents, change frequency and size, with a test skeleton for each.", keywords: "coverage untested tests missing risk" },
 
   // History
   { id: "ownership", name: "Ownership", category: "history", icon: Users, status: "ready",
@@ -112,7 +114,7 @@ export const tools: Tool[] = [
   { id: "html-report", name: "HTML Report", category: "export", icon: FileCode2, status: "ready", featured: true,
     description: "The whole analysis as one shareable, offline HTML file. No scripts, safe to send.", keywords: "share report" },
   { id: "mcp-server", name: "MCP Server", category: "export", icon: Plug, status: "ready", featured: true,
-    description: "Give Claude Code, Cursor or VS Code 24 read-only RepoMind tools for this repo.", keywords: "model context protocol agent" },
+    description: "Give Claude Code, Cursor or VS Code 25 read-only RepoMind tools for this repo.", keywords: "model context protocol agent" },
 ];
 
 export const toolById = (id: string) => tools.find((t) => t.id === id);

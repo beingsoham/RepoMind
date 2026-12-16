@@ -51,7 +51,7 @@ function McpHostedNotice() {
     <div className="mx-auto max-w-3xl space-y-5 p-6">
       <div>
         <h1 className="text-3xl font-extrabold tracking-tight">MCP server</h1>
-        <p className="mt-1 text-dim">Give Claude Code, Cursor or VS Code RepoMind's 24 read-only tools for your repository.</p>
+        <p className="mt-1 text-dim">Give Claude Code, Cursor or VS Code RepoMind's 25 read-only tools for your repository.</p>
       </div>
       <Panel title={<span className="flex items-center gap-1.5"><Lock size={14} /> Runs on your computer</span>}>
         <div className="space-y-3 p-4 text-sm text-dim">
