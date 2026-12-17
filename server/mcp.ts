@@ -22,6 +22,9 @@ import { apiRoutes } from "./tools/routes.ts";
 import { hotspots } from "./tools/hotspots.ts";
 import { testGaps } from "./tools/testgaps.ts";
 import { trustCheck } from "./tools/trust.ts";
+import { contributionFinder, contributorSetup, contributingDoc } from "./tools/contribute.ts";
+import { whoToAsk } from "./tools/whoask.ts";
+import { matchIssue } from "./tools/issuematch.ts";
 import { coChangeFor } from "./tools/cochange.ts";
 import { ownership, blameFile } from "./tools/ownership.ts";
 import { deadCode } from "./tools/deadcode.ts";
@@ -210,6 +213,45 @@ export function createServer() {
     return { verdict: r.verdict, headline: r.headline, counts: r.counts, scanned: r.scanned, findings: r.findings.slice(0, limit).map(({ why, advice, check, ...f }) => ({ ...f, check })), moreFindings: Math.max(0, r.findings.length - limit), safeSteps: r.safeSteps.map((s) => s.title) };
   }));
 
+  server.registerTool("contribution_tasks", {
+    title: "Contribution tasks",
+    description: "Concrete things a new contributor can work on, found in the code: TODO/FIXME notes, files without tests, undocumented exports, docs that mention things that no longer exist, and safe first files. Each has a rough time, a difficulty and steps. Filter by kind, language or time.",
+    inputSchema: {
+      kind: z.enum(["starter", "docs-fix", "document", "todo", "tests"]).optional(),
+      language: z.string().max(40).optional(),
+      maxMinutes: z.number().int().min(10).max(480).optional(),
+      limit: z.number().int().min(1).max(60).default(15),
+    }, annotations: readOnly,
+  }, tool(async ({ kind, language, maxMinutes, limit }: { kind?: string; language?: string; maxMinutes?: number; limit: number }) => {
+    const r = await contributionFinder();
+    const tasks = r.tasks.filter((t) => (!kind || t.kind === kind) && (!language || t.language?.toLowerCase() === language.toLowerCase()) && (!maxMinutes || t.minutes <= maxMinutes));
+    return { counts: r.counts, languages: r.languages, testCommand: r.testCommand, matching: tasks.length, tasks: tasks.slice(0, limit) };
+  }));
+
+  server.registerTool("contributor_setup", {
+    title: "Contributor setup",
+    description: "Step-by-step commands for a new contributor: fork and clone, install, run the tests, branch, commit, push and open a pull request, plus the project's own test/lint commands and a pull request checklist.",
+    inputSchema: {}, annotations: readOnly,
+  }, tool(async () => contributorSetup()));
+
+  server.registerTool("who_to_ask", {
+    title: "Who to ask",
+    description: "Who to ask about a file or folder: reviewers named in CODEOWNERS, and the people who know it best from git history (recent changes count more), with who is still active. Says when nobody active is left.",
+    inputSchema: { path: z.string().min(1).max(500) }, annotations: readOnly,
+  }, tool(async ({ path }: { path: string }) => whoToAsk(path)));
+
+  server.registerTool("match_issue", {
+    title: "Match issue to files",
+    description: "Given the text of an issue or bug report, list the files most likely involved: files and stack-trace lines named in it, functions it mentions, and keyword matches. Includes matching lines, related tests, how many files depend on each, and who knows it. Keyword matching, not understanding.",
+    inputSchema: { text: z.string().min(12).max(20000) }, annotations: readOnly,
+  }, tool(async ({ text }: { text: string }) => matchIssue(text)));
+
+  server.registerTool("contributing_guide", {
+    title: "CONTRIBUTING.md draft",
+    description: "A CONTRIBUTING.md built from the repository's real setup steps, commands, layout, commit style and reviewers. Returns Markdown to review before committing.",
+    inputSchema: {}, annotations: readOnly,
+  }, tool(async () => (await contributingDoc()).content));
+
   server.registerTool("test_gaps", {
     title: "Test gaps",
     description: "Risky source files that no test covers: ranked by dependents, change frequency and size. Says whether a file is untested or only reached indirectly, and where a test for it should go.",
@@ -346,7 +388,8 @@ export function createServer() {
 export const TOOL_NAMES = [
   "project_brief", "repo_overview", "list_files", "read_file", "search_code", "file_dependencies", "blast_radius", "api_routes", "setup_guide",
   "env_vars", "hotspots", "test_gaps", "trust_check", "co_changes", "code_owners", "dead_code", "architecture_diff", "secrets_scan", "dependency_vulnerabilities",
-  "find_symbol", "architecture", "data_model", "codebase_tour", "good_first_files", "docs_drift", "refresh_index",
+  "find_symbol", "architecture", "data_model", "codebase_tour", "good_first_files", "docs_drift",
+  "contribution_tasks", "contributor_setup", "who_to_ask", "match_issue", "contributing_guide", "refresh_index",
 ];
 
 if (process.env.REPOMIND_MCP_NO_START !== "1") {

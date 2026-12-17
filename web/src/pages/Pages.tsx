@@ -35,6 +35,7 @@ import { HtmlReport } from "../tools/HtmlReport";
 import { ApiReverseBuilder } from "../tools/ApiReverseBuilder";
 import { TestGaps } from "../tools/TestGaps";
 import { TrustCheck } from "../tools/TrustCheck";
+import { ContributorHub } from "../tools/ContributorHub";
 
 const IMPLEMENTATIONS: Record<string, ComponentType> = {
   overview: Overview,
@@ -62,6 +63,7 @@ const IMPLEMENTATIONS: Record<string, ComponentType> = {
   symbols: SymbolExplorer,
   "data-model": DataModel,
   tour: CodebaseTour,
+  "contributor-hub": ContributorHub,
   "first-files": GoodFirstFiles,
   "docs-drift": DocsDrift,
   "html-report": HtmlReport,

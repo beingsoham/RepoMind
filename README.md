@@ -21,13 +21,13 @@
   </picture>
 </p>
 
-Open any codebase and understand it, run it, search it, change it safely and document it, without jumping between ten different sites. 28 tools, one interface.
+Open any codebase and understand it, run it, search it, change it safely and document it, without jumping between ten different sites. 29 tools, one interface.
 
 - **No AI guessing.** Every answer comes from reading the code, manifests and git history, and links to the exact file and line.
 - **Runs on your machine.** The local server binds to `127.0.0.1`. Nothing is uploaded, and there's no account.
 - **Never runs repo code.** RepoMind only reads files and runs fixed inspection commands.
 - **Can be self-hosted.** Put it online for public repositories if you like (see [DEPLOY.md](DEPLOY.md)).
-- **Works with your AI.** A built-in MCP server gives Claude Code, Cursor or VS Code 26 read-only RepoMind tools.
+- **Works with your AI.** A built-in MCP server gives Claude Code, Cursor or VS Code 31 read-only RepoMind tools.
 - Free and open source (MIT).
 
 ## Quick start
@@ -48,7 +48,7 @@ Optional extras (RepoMind tells you when one is missing):
 [gitleaks](https://github.com/gitleaks/gitleaks) for secret scanning,
 [osv-scanner](https://github.com/google/osv-scanner) for vulnerable dependencies.
 
-## The 28 tools
+## The 29 tools
 
 | Category | Tools |
 |---|---|
@@ -58,9 +58,19 @@ Optional extras (RepoMind tells you when one is missing):
 | **Architecture** | Dependency Graph · Architecture Diagram · API Routes (Express, Fastify, NestJS, Next.js, FastAPI, Flask, Django, Gin, Axum and more) · API Reverse Builder (browser capture → OpenAPI, TypeScript client, Postman, cURL) |
 | **Change Safely** | Blast Radius (what breaks + which tests to run) · Co-change Map · Architecture Diff · Dead Code · Test Gap Finder (risky files no test covers, with a test skeleton) |
 | **History** | Ownership (bus factor, who to ask) · Hotspots |
-| **Contribute** | Good First Files · Docs Drift Check |
+| **Contribute** | Contributor Hub (tasks, setup steps, who to ask, issue-to-files, CONTRIBUTING.md) · Good First Files · Docs Drift Check |
 | **Security** | Repo Trust Check (is this repo safe to open and run?) · Secrets Scan (gitleaks, values always redacted) · Vulnerable Dependencies (osv-scanner, offline by default) |
 | **Export** | Context Pack (for any AI chat, secrets stripped) · Docs Generator (README, ARCHITECTURE, SETUP, API) · HTML Report (one offline, script-free file) · MCP Server |
+
+## Contributor Hub
+
+**Contribute → Contributor Hub** is for someone new to a codebase. Five tabs, all read from the repository and its git history, nothing uploaded:
+
+- **Find a task:** TODO/FIXME notes, files no test reaches, exports with no comment, docs that mention things that no longer exist, and safe first files. Filter by time ("I have 30 minutes"), language and difficulty. Each task has steps. Times are rough guesses.
+- **Set up:** fork, clone, install, test, branch, commit, push and open a pull request, with the project's own commands and a checklist for before the pull request.
+- **Who to ask:** for any file or folder, the reviewers in `CODEOWNERS` and the people who know it best from git history, with who is still active. It says so when nobody is. It can't see how fast reviews happen, and says that too.
+- **From an issue:** paste an issue or stack trace and get the files it points at, with matching lines, tests, how many files depend on each, and who knows it. Keyword matching, not AI.
+- **CONTRIBUTING.md:** a draft built from the real setup steps, commands, layout, commit style and reviewers. Nothing invented. Review it before committing.
 
 ## Repo Trust Check
 

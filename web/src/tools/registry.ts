@@ -3,7 +3,7 @@
 import {
   Compass, FolderTree, Route, Database, Network, Boxes, Waypoints, Braces,
   Stethoscope, KeyRound, Search, Radar, GitCompareArrows, Link2, Scissors,
-  Users, Flame, FlaskConical, ShieldQuestion, Sprout, FileWarning, ShieldAlert, Bug, Package, FileText, FileCode2, FileJson, Plug,
+  Users, Flame, FlaskConical, ShieldQuestion, Sprout, FileWarning, HeartHandshake, ShieldAlert, Bug, Package, FileText, FileCode2, FileJson, Plug,
   type LucideIcon,
 } from "lucide-react";
 
@@ -38,7 +38,7 @@ export const categories: Category[] = [
   { id: "architecture", name: "Architecture", title: "Architecture tools", blurb: "See how the pieces connect: imports, layers, APIs and data.", color: "var(--color-c-violet)", icon: Network },
   { id: "change", name: "Change Safely", title: "Change-safely tools", blurb: "Know what you'll break before you edit.", color: "var(--color-c-amber)", icon: Radar },
   { id: "history", name: "History", title: "History & people", blurb: "Who knows this code, and where the action happens.", color: "var(--color-c-orange)", icon: Users },
-  { id: "contribute", name: "Contribute", title: "Contributor tools", blurb: "Find a good first change and keep docs honest.", color: "var(--color-c-lime)", icon: Sprout },
+  { id: "contribute", name: "Contribute", title: "Contributor tools", blurb: "Find something to work on, get set up, and know who to ask.", color: "var(--color-c-lime)", icon: Sprout },
   { id: "security", name: "Security", title: "Security tools", blurb: "Spot leaked secrets and known-vulnerable dependencies.", color: "var(--color-c-rose)", icon: ShieldAlert },
   { id: "export", name: "Export", title: "Export tools", blurb: "Turn the analysis into docs, context packs, reports and an MCP server.", color: "var(--color-c-slate)", icon: Package },
 ];
@@ -95,6 +95,8 @@ export const tools: Tool[] = [
     description: "Most-changed files: where the important code lives.", keywords: "churn activity" },
 
   // Contribute
+  { id: "contributor-hub", name: "Contributor Hub", category: "contribute", icon: HeartHandshake, status: "ready", featured: true,
+    description: "For new contributors: tasks to pick up, exact setup steps, who to ask, which files an issue points at, and a CONTRIBUTING.md draft.", keywords: "newcomer onboarding first pr issue codeowners good first issue help wanted" },
   { id: "first-files", name: "Good First Files", category: "contribute", icon: Sprout, status: "ready", featured: true,
     description: "Small, tested, stable files and TODO notes: a safe place for a first change.", keywords: "beginner newcomer" },
   { id: "docs-drift", name: "Docs Drift Check", category: "contribute", icon: FileWarning, status: "ready",
