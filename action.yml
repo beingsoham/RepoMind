@@ -1,0 +1,75 @@
+name: RepoMind PR review
+description: A review pack for pull requests. Blast radius, untested files, secrets in added lines, new dependencies and suggested reviewers. Reads the code, never runs it.
+author: Soham Mokashi
+branding:
+  icon: git-pull-request
+  color: green
+
+inputs:
+  base:
+    description: Branch to compare with. Default is the pull request's base branch.
+    required: false
+    default: ""
+  fail-on:
+    description: Fail the job when the review level reaches this. One of high, medium, never.
+    required: false
+    default: never
+  comment:
+    description: Post (and keep updating) one comment on the pull request. The job summary is always written.
+    required: false
+    default: "true"
+  github-token:
+    description: Token used to post the comment. Needs pull-requests write permission.
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 22
+
+    - name: Install RepoMind
+      shell: bash
+      run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund --prefix "$GITHUB_ACTION_PATH"
+
+    - name: Review the change
+      id: review
+      shell: bash
+      env:
+        INPUT_BASE: ${{ inputs.base }}
+        BASE_REF: ${{ github.base_ref }}
+      run: |
+        base="$INPUT_BASE"
+        if [ -z "$base" ] && [ -n "$BASE_REF" ]; then base="origin/$BASE_REF"; fi
+        args=(--repo "$GITHUB_WORKSPACE" --out "$RUNNER_TEMP/repomind-review.md" --github)
+        if [ -n "$base" ]; then args+=(--base "$base"); fi
+        node "$GITHUB_ACTION_PATH/bin/repomind-review.mjs" "${args[@]}"
+
+    - name: Comment on the pull request
+      if: inputs.comment == 'true' && github.event_name == 'pull_request'
+      shell: bash
+      continue-on-error: true # forks get a read-only token; the job summary still has the review
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR: ${{ github.event.pull_request.number }}
+        REPO: ${{ github.repository }}
+      run: |
+        file="$RUNNER_TEMP/repomind-review.md"
+        id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '.[] | select(.user.type == "Bot" and (.body | contains("<!-- repomind-review -->"))) | .id' | head -n 1)
+        if [ -n "$id" ]; then
+          gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@"$file" > /dev/null
+        else
+          gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@"$file" > /dev/null
+        fi
+
+    - name: Apply fail-on
+      shell: bash
+      env:
+        LEVEL: ${{ steps.review.outputs.level }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        case "$FAIL_ON:$LEVEL" in
+          high:high|medium:high|medium:medium) echo "::error::RepoMind review level is $LEVEL"; exit 1 ;;
+        esac

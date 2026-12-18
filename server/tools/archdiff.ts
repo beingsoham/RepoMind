@@ -17,7 +17,7 @@ export const WORKTREE = "WORKTREE";
 
 const REF_OK = /^[\w./~^@{}+-]{1,200}$/;
 
-async function resolveRef(ref: string): Promise<{ sha: string; label: string }> {
+export async function resolveRef(ref: string): Promise<{ sha: string; label: string }> {
   const repo = getRepo();
   if (!REF_OK.test(ref) || ref.startsWith("-")) throw new HttpError(400, `Not a valid git ref: ${ref}`);
   try {

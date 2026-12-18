@@ -16,6 +16,7 @@ import { trustCheck } from "./tools/trust.ts";
 import { contributionFinder, contributorSetup, contributingDoc } from "./tools/contribute.ts";
 import { whoToAsk } from "./tools/whoask.ts";
 import { matchIssue } from "./tools/issuematch.ts";
+import { reviewPack } from "./tools/prreview.ts";
 import { coChange, coChangeFor } from "./tools/cochange.ts";
 import { ownership, blameFile } from "./tools/ownership.ts";
 import { deadCode } from "./tools/deadcode.ts";
@@ -58,7 +59,7 @@ const limiter = (windowMs: number, limit: number, message: string) =>
 if (CONFIG.hosted) {
   app.use("/api", limiter(10 * 60_000, CONFIG.rate.apiPer10Min, "Too many requests. Please slow down for a few minutes."));
   app.use("/api/repo/open", limiter(60 * 60_000, CONFIG.rate.openPerHour, "You've opened a lot of repositories this hour. Try again later, or run RepoMind locally."));
-  for (const heavy of ["/api/tools/report", "/api/tools/contextpack", "/api/tools/archdiff", "/api/tools/vulns", "/api/tools/secrets", "/api/tools/contribute/issue", "/api/tools/contribute/tasks"]) {
+  for (const heavy of ["/api/tools/report", "/api/tools/contextpack", "/api/tools/archdiff", "/api/tools/vulns", "/api/tools/secrets", "/api/tools/contribute/issue", "/api/tools/contribute/tasks", "/api/tools/review"]) {
     app.use(heavy, limiter(10 * 60_000, CONFIG.rate.heavyPer10Min, "This tool is busy. Try again in a few minutes."));
   }
 }
@@ -148,6 +149,7 @@ const windowParam = (req: Request): Window => {
 app.get("/api/tools/hotspots", wrap(async (req) => hotspots(windowParam(req))));
 app.get("/api/tools/testgaps", wrap(async (req) => testGaps(windowParam(req))));
 app.get("/api/tools/trust", wrap(async () => trustCheck()));
+app.get("/api/tools/review", wrap(async (req) => reviewPack(req.query.base ? String(req.query.base) : undefined)));
 app.get("/api/tools/contribute/tasks", wrap(async () => contributionFinder()));
 app.get("/api/tools/contribute/setup", wrap(async () => contributorSetup()));
 app.get("/api/tools/contribute/doc", wrap(async () => contributingDoc()));

@@ -3,7 +3,7 @@
 import {
   Compass, FolderTree, Route, Database, Network, Boxes, Waypoints, Braces,
   Stethoscope, KeyRound, Search, Radar, GitCompareArrows, Link2, Scissors,
-  Users, Flame, FlaskConical, ShieldQuestion, Sprout, FileWarning, HeartHandshake, ShieldAlert, Bug, Package, FileText, FileCode2, FileJson, Plug,
+  Users, Flame, FlaskConical, ShieldQuestion, Sprout, FileWarning, HeartHandshake, GitPullRequest, ShieldAlert, Bug, Package, FileText, FileCode2, FileJson, Plug,
   type LucideIcon,
 } from "lucide-react";
 
@@ -79,6 +79,8 @@ export const tools: Tool[] = [
   // Change safely
   { id: "blast-radius", name: "Blast Radius", category: "change", icon: Radar, status: "ready", featured: true,
     description: "What depends on this file, and which tests cover it.", keywords: "impact dependents" },
+  { id: "pr-review", name: "PR Review Pack", category: "change", icon: GitPullRequest, status: "ready", featured: true,
+    description: "One report for a change: blast radius, untested files, secrets in added lines, new dependencies, risky areas and who should review. Also runs as a GitHub Action.", keywords: "pull request review diff github action ci reviewers" },
   { id: "co-change", name: "Co-change Map", category: "change", icon: Link2, status: "ready",
     description: "Files that usually change together, from git history.", keywords: "coupling git history" },
   { id: "arch-diff", name: "Architecture Diff", category: "change", icon: GitCompareArrows, status: "ready",

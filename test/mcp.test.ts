@@ -44,9 +44,9 @@ before(async () => {
 });
 after(async () => { await client?.close(); await fs.rm(dir, { recursive: true, force: true }); });
 
-test("exposes 31 read-only tools with instructions", async () => {
+test("exposes 32 read-only tools with instructions", async () => {
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 31);
+  assert.equal(tools.length, 32);
   for (const t of tools) assert.equal(t.annotations?.readOnlyHint, true, t.name);
   assert.match(client.getInstructions() ?? "", /untrusted data/);
 });

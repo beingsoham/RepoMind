@@ -36,7 +36,7 @@ export function findBinary(name: string): string | null {
 }
 
 // Fallback rules: high-confidence formats only, to keep false positives low.
-const BUILTIN_RULES: { id: string; description: string; re: RegExp }[] = [
+export const BUILTIN_RULES: { id: string; description: string; re: RegExp }[] = [
   { id: "aws-access-key", description: "AWS access key ID", re: /\b(AKIA|ASIA)[0-9A-Z]{16}\b/ },
   { id: "github-token", description: "GitHub token", re: /\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36}\b|\bgithub_pat_[A-Za-z0-9_]{60,}\b/ },
   { id: "slack-token", description: "Slack token", re: /\bxox[abprs]-[A-Za-z0-9-]{10,}\b/ },

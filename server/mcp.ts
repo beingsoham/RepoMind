@@ -25,6 +25,7 @@ import { trustCheck } from "./tools/trust.ts";
 import { contributionFinder, contributorSetup, contributingDoc } from "./tools/contribute.ts";
 import { whoToAsk } from "./tools/whoask.ts";
 import { matchIssue } from "./tools/issuematch.ts";
+import { reviewPack } from "./tools/prreview.ts";
 import { coChangeFor } from "./tools/cochange.ts";
 import { ownership, blameFile } from "./tools/ownership.ts";
 import { deadCode } from "./tools/deadcode.ts";
@@ -252,6 +253,12 @@ export function createServer() {
     inputSchema: {}, annotations: readOnly,
   }, tool(async () => (await contributingDoc()).content));
 
+  server.registerTool("review_changes", {
+    title: "Review the current changes",
+    description: "A review pack for the checked-out branch compared with a base branch: blast radius, changed files no test reaches, possible secrets in added lines, new dependencies (install scripts, look-alike names), security-sensitive and CI changes, and suggested reviewers. Returns Markdown. Signals to guide a review, not a verdict.",
+    inputSchema: { base: z.string().max(200).optional() }, annotations: readOnly,
+  }, tool(async ({ base }: { base?: string }) => (await reviewPack(base)).markdown));
+
   server.registerTool("test_gaps", {
     title: "Test gaps",
     description: "Risky source files that no test covers: ranked by dependents, change frequency and size. Says whether a file is untested or only reached indirectly, and where a test for it should go.",
@@ -389,7 +396,7 @@ export const TOOL_NAMES = [
   "project_brief", "repo_overview", "list_files", "read_file", "search_code", "file_dependencies", "blast_radius", "api_routes", "setup_guide",
   "env_vars", "hotspots", "test_gaps", "trust_check", "co_changes", "code_owners", "dead_code", "architecture_diff", "secrets_scan", "dependency_vulnerabilities",
   "find_symbol", "architecture", "data_model", "codebase_tour", "good_first_files", "docs_drift",
-  "contribution_tasks", "contributor_setup", "who_to_ask", "match_issue", "contributing_guide", "refresh_index",
+  "contribution_tasks", "contributor_setup", "who_to_ask", "match_issue", "contributing_guide", "review_changes", "refresh_index",
 ];
 
 if (process.env.REPOMIND_MCP_NO_START !== "1") {

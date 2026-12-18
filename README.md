@@ -21,13 +21,13 @@
   </picture>
 </p>
 
-Open any codebase and understand it, run it, search it, change it safely and document it, without jumping between ten different sites. 29 tools, one interface.
+Open any codebase and understand it, run it, search it, change it safely and document it, without jumping between ten different sites. 30 tools, one interface.
 
 - **No AI guessing.** Every answer comes from reading the code, manifests and git history, and links to the exact file and line.
 - **Runs on your machine.** The local server binds to `127.0.0.1`. Nothing is uploaded, and there's no account.
 - **Never runs repo code.** RepoMind only reads files and runs fixed inspection commands.
 - **Can be self-hosted.** Put it online for public repositories if you like (see [DEPLOY.md](DEPLOY.md)).
-- **Works with your AI.** A built-in MCP server gives Claude Code, Cursor or VS Code 31 read-only RepoMind tools.
+- **Works with your AI.** A built-in MCP server gives Claude Code, Cursor or VS Code 32 read-only RepoMind tools.
 - Free and open source (MIT).
 
 ## Quick start
@@ -48,7 +48,7 @@ Optional extras (RepoMind tells you when one is missing):
 [gitleaks](https://github.com/gitleaks/gitleaks) for secret scanning,
 [osv-scanner](https://github.com/google/osv-scanner) for vulnerable dependencies.
 
-## The 29 tools
+## The 30 tools
 
 | Category | Tools |
 |---|---|
@@ -56,11 +56,37 @@ Optional extras (RepoMind tells you when one is missing):
 | **Run & Setup** | Setup Doctor (checks your machine, exact run steps) · Env Var Map |
 | **Search** | Code Search (ripgrep) · Symbol Explorer (JS/TS, Python, Go, Rust, Java, Kotlin) |
 | **Architecture** | Dependency Graph · Architecture Diagram · API Routes (Express, Fastify, NestJS, Next.js, FastAPI, Flask, Django, Gin, Axum and more) · API Reverse Builder (browser capture → OpenAPI, TypeScript client, Postman, cURL) |
-| **Change Safely** | Blast Radius (what breaks + which tests to run) · Co-change Map · Architecture Diff · Dead Code · Test Gap Finder (risky files no test covers, with a test skeleton) |
+| **Change Safely** | PR Review Pack (one report per change, also a GitHub Action) · Blast Radius (what breaks + which tests to run) · Co-change Map · Architecture Diff · Dead Code · Test Gap Finder (risky files no test covers, with a test skeleton) |
 | **History** | Ownership (bus factor, who to ask) · Hotspots |
 | **Contribute** | Contributor Hub (tasks, setup steps, who to ask, issue-to-files, CONTRIBUTING.md) · Good First Files · Docs Drift Check |
 | **Security** | Repo Trust Check (is this repo safe to open and run?) · Secrets Scan (gitleaks, values always redacted) · Vulnerable Dependencies (osv-scanner, offline by default) |
 | **Export** | Context Pack (for any AI chat, secrets stripped) · Docs Generator (README, ARCHITECTURE, SETUP, API) · HTML Report (one offline, script-free file) · MCP Server |
+
+## PR Review Pack and GitHub Action
+
+**Change Safely → PR Review Pack** compares your branch with the main branch and answers "where should a reviewer look?": blast radius, changed files no test reaches, possible secrets in the added lines (never shown), new dependencies (install scripts, look-alike names, URL installs), CI and security-sensitive changes, files that usually change together but didn't, and who should review. It reads git and files only and never runs the change.
+
+Put it on every pull request with the GitHub Action. It posts one comment and keeps it up to date; forks get the same report in the job summary.
+
+```yaml
+name: RepoMind review
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4          # pin both actions to a commit SHA in real use
+        with:
+          fetch-depth: 0
+      - uses: beingsoham/RepoMind@main
+        with:
+          fail-on: never                   # or high / medium to fail the job
+```
+
+Or from a terminal: `node bin/repomind-review.mjs --repo . --base main` (add `--json`, `--out file.md` or `--fail-on high`).
 
 ## Contributor Hub
 

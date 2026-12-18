@@ -36,6 +36,7 @@ import { ApiReverseBuilder } from "../tools/ApiReverseBuilder";
 import { TestGaps } from "../tools/TestGaps";
 import { TrustCheck } from "../tools/TrustCheck";
 import { ContributorHub } from "../tools/ContributorHub";
+import { PrReview } from "../tools/PrReview";
 
 const IMPLEMENTATIONS: Record<string, ComponentType> = {
   overview: Overview,
@@ -52,6 +53,7 @@ const IMPLEMENTATIONS: Record<string, ComponentType> = {
   "arch-diff": ArchDiff,
   routes: ApiRoutes,
   "api-reverse-builder": ApiReverseBuilder,
+  "pr-review": PrReview,
   "test-gaps": TestGaps,
   trust: TrustCheck,
   secrets: SecretsScan,
